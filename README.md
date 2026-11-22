@@ -1,0 +1,131 @@
+# ClassFlow — Web-Based Teaching Tool
+
+**Course:** Introduction to Software Engineering (OOP / OOD)  
+**Assignment:** Ex2 — Vibe Coding & Deep Designing  
+**Project status:** Planning / prototype development (not yet implemented)
+
+## 1. Problem Statement
+
+Classroom activities are often spread across separate tools, making it harder for lecturers to track attendance, collect timely feedback, run quick polls, and review learning materials. Students also need a straightforward way to participate from their phones without installing a dedicated mobile application.
+
+ClassFlow is a proposed, lightweight, web-based teaching tool that brings these activities into a single interface. The assignment emphasizes **software design and demonstrable feasibility** over writing code from scratch.
+
+## 2. Project Goals
+
+1. Make student attendance registration simple and provide lecturers with usable attendance reports.
+2. Support in-class and asynchronous student feedback.
+3. Allow lecturers to create quick polls and view results.
+4. Investigate machine-learning-assisted summaries of recorded lessons.
+5. Investigate LLM-assisted review of homework, including comparisons where appropriate and permitted.
+6. Demonstrate an end-to-end, smartphone-friendly web prototype in class.
+
+**Highest-priority capability:** attendance management, including investigating photo-based counting and spreadsheet export.
+
+## 3. Intended Users
+
+- **Student:** accesses the teaching activities through a smartphone browser, registers attendance, submits feedback, and responds to polls.
+- **Lecturer:** manages classroom sessions, reviews attendance and feedback, creates polls, and accesses AI-assisted outputs.
+
+## 4. Proposed Scope
+
+The following table is the team's **initial implementation plan**, not an assertion that functionality is already complete.
+
+| Capability | Planned prototype / evidence |
+| --- | --- |
+| Attendance registration | Open a class session; allow a student to register once; display the attendance list; export CSV. A QR code may provide the entry link. |
+| Photo-based attendance estimation | Evaluate an existing people-counting tool against the supplied classroom photos; document accuracy and limitations. Photo counts are not identity verification. |
+| Student feedback | Submit comments or suggestions tied to a session; display them to the lecturer. |
+| Live polls | Create a simple multiple-choice poll, submit one response per participant, and display results. |
+| Lecture video summaries | Design the processing flow and carry out a bounded experiment with an existing tool, if feasible. |
+| LLM homework review | Define an input/output contract and evaluate an existing model using example submissions, if feasible. |
+
+All five requested feature areas will be addressed in the design. The **actual demo coverage** will be documented based on verified working functionality, not assumptions.
+
+### Out of scope for the prototype
+
+- Native Android or iOS applications.
+- Full Moodle, Zoom, or institutional identity-system integration.
+- Facial recognition or biometric identification of students.
+- A production-grade university-wide learning management system.
+- Automatic grading presented as an authoritative replacement for lecturer assessment.
+
+## 5. Representative User Journey
+
+1. A lecturer opens a class session.
+2. A student visits a mobile-friendly session link (potentially via QR code).
+3. The student registers attendance; the system handles duplicate attempts.
+4. The lecturer views attendance and exports a spreadsheet-compatible CSV.
+5. The lecturer opens a poll; students respond from their phones.
+6. Students submit feedback; the lecturer reviews it.
+
+This is a **target workflow** to validate during prototype development.
+
+## 6. Initial Design Principles
+
+- **KISS:** few steps for the student and a clear lecturer dashboard.
+- **Separation of concerns:** UI, application logic, domain rules, and storage/external services are kept distinct.
+- **Modularity:** AI and image analysis are replaceable components, rather than tightly coupled to the core application.
+- **Traceability:** every important requirement maps to a design element and a verification test.
+- **Reuse first:** evaluate and reuse suitable libraries or tools; record practical experiments in the technical report.
+- **Privacy by design:** use synthetic data in public examples; avoid publishing actual student names or email addresses; limit access to class records.
+
+## 7. Data and Sample Materials
+
+The instructor supplied sample class photographs, a short video, and participant spreadsheets for exploration and testing. Such materials are **not automatically authorized for public redistribution**. Raw student lists and identifiable photos/videos must not be added to a public repository without appropriate permission. Synthetic fixtures should be used for publicly shared tests and demos.
+
+## 8. Architecture (Proposed)
+
+The intended architecture has four conceptual parts:
+
+- **Presentation:** mobile student interface and lecturer dashboard.
+- **Application services:** class-session workflows, attendance, polls, feedback, and authorization.
+- **Domain model:** students, sessions, attendance records, polls, votes, and feedback.
+- **Infrastructure:** data persistence, CSV export, image analysis, and optional AI adapters.
+
+Technology choices, database, deployment method, and authentication approach are **pending evaluation** in the technical tools report.
+
+## 9. Verification Approach
+
+The prototype will be evaluated with unit, integration, and end-to-end scenarios where applicable. Core acceptance checks include:
+
+- One attendance record per student per session, including duplicate-attempt handling.
+- Rejection of invalid/closed-session actions according to the selected access model.
+- Correct attendance export for a known synthetic sample.
+- Valid poll counting and rejection/handling of duplicate votes.
+- Feedback appearing in the correct lecturer session.
+- A complete demo using a smartphone browser and lecturer view.
+- For AI and image experiments, comparison against manually checked examples with limitations documented.
+
+Detailed test cases and results belong in the testing strategy/report.
+
+## 10. Required Project Deliverables
+
+The assignment calls for:
+
+1. Repository and README defining the problem and scope.
+2. Submission using the instructor's form.
+3. Technical-related tools report supported by hands-on testing.
+4. Scope of Work (SoW).
+5. Software Requirements Specification (SRS).
+6. Main use cases / user stories.
+7. Main software components.
+8. Low-level class diagrams and sequence diagrams.
+9. Testing strategy addressing the designed components.
+10. A composed/implemented KISS web demo.
+11. An in-class demonstration (approximately 10 minutes).
+12. A short conclusion describing results.
+
+## 11. Running the Application
+
+**Not available yet.** Setup, run, and demo instructions will be added only after the technology stack and a working prototype have been verified.
+
+## 12. Current Status and Open Decisions
+
+**Completed:** initial problem definition, goals, proposed scope, and requirements mapping.  
+**Next:** evaluate candidate web-development and people-counting tools, document the SoW/SRS, and build the smallest end-to-end prototype.
+
+**Open design decisions:** technology stack, deployment strategy, student identification/authorization, data persistence, and the actual demo coverage of AI functionality.
+
+---
+
+*This README is a living project document. Its status and claims should be updated to match the actual implementation and test evidence.*
