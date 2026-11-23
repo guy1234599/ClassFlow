@@ -62,6 +62,33 @@ function App() {
     setMessage('Data loaded successfully');
   }
 
+  useEffect(() => {
+    if (!session) return;
+
+    const channel = supabase
+      .channel('class-sessions-test')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'class_sessions'
+        },
+        () => {
+          void loadData(session.user.id);
+        }
+      )
+      .subscribe((status) => {
+        console.log('Realtime status:', status);
+      });
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [session?.user.id]);
+
+
+
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
