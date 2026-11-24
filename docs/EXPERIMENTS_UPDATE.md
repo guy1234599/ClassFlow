@@ -26,3 +26,6 @@ Read this with the previously committed `docs/TECHNICAL_REPORT.md`, which docume
 
 ## Practical choice and license
 YOLOv8s Head Detection checkpoint `v8s-head.pt` is a promising offline experiment. Before embedding/distributing it, check AGPL-3.0 obligations for both checkpoint and Ultralytics runtime. Never commit unapproved classroom media, attendance lists, video, or private homework.
+
+## Integration candidate follow-up
+The browser-to-local-Python headcount integration and API mock tests were added on 2026-11-24. They do not change the model accuracy evidence above. The previous 36 raw detections belong to the earlier offline CLI experiment, **not** to a live end-to-end run of the new API. Threshold/IoU are configured to correspond to that CLI run; exact reproduction must be checked on the user's local weight/image.

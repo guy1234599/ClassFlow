@@ -12,3 +12,10 @@ The original \`main\` branch was a React/Supabase **auth/session status test**, 
 8. This app is intended for one course's **synthetic demo**; unrestricted lecturer visibility and student session access need enrollment/ownership checks for real multi-course use.
 
 **Do not merge simply because documentation/code exists.** Record PASS/FAIL with test data and commit SHA. No model weights or private instructor images are included.
+
+## YOLO candidate (2026-11-24)
+- Added `server/headcount_api.py`: localhost-only FastAPI upload endpoint, lazy local Ultralytics checkpoint, bounded file/pixel input and head-box JSON.
+- Added `client/src/components/HeadcountPanel.tsx`: lecturer-facing upload, overlay, threshold, manual correction and local CSV.
+- Added a Vite development proxy to `127.0.0.1:8000`; Python and browser must run together.
+- Mocked API tests executed separately: **7 passed**. Real YOLO inference through the new API, React build, Supabase and phone E2E: **NOT YET VERIFIED**.
+- `docs/YOLO_LOCAL_DEMO.md` describes actual Windows startup commands. No checkpoint, raw photo or student roster was uploaded.

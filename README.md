@@ -129,3 +129,8 @@ The assignment calls for:
 ---
 
 *This README is a living project document. Its status and claims should be updated to match the actual implementation and test evidence.*
+
+
+## Local YOLO Headcount Demo (candidate branch)
+
+A lecturer-only React panel can upload a JPEG/PNG/WebP to a **local FastAPI/YOLOv8s** service. The API returns bounding boxes and an anonymous count; the lecturer can correct the total and download a UTF-8 CSV. The model checkpoint is **not** in GitHub. See [YOLO local demo instructions](docs/YOLO_LOCAL_DEMO.md) for safe worktree setup, the existing Python virtualenv, separate Python and Vite terminals, and tests. **Not a production deployment or face recognition.**

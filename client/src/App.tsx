@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './lib/supabase';
 import ClassroomWorkflows from './components/ClassroomWorkflows';
+import HeadcountPanel from './components/HeadcountPanel';
 
 type ClassSession = {
   id: string;
@@ -135,6 +136,10 @@ function App() {
               sessionId={selectedSessionId}
               role={role}
               userId={session.user.id}/>
+          )}
+          {selectedSessionId && role === 'lecturer' && (
+            <HeadcountPanel key={'headcount-' + selectedSessionId}
+              sessionId={selectedSessionId}/>
           )}
           {!sessions.length && <p>No class sessions yet.</p>}
         </section>

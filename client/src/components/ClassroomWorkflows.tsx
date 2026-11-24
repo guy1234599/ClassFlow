@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { supabase } from '../lib/supabase';
 import { downloadAttendanceCsv } from '../utils/csv';
 
@@ -12,18 +13,18 @@ type Poll = { id: string; question: string; status: 'draft' | 'open' | 'closed' 
 type PollOption = { id: string; poll_id: string; label: string; position: number };
 type Vote = { id: string; poll_id: string; option_id: string; student_id: string };
 
-const panel: React.CSSProperties = {
+const panel: CSSProperties = {
   background: '#fff', border: '1px solid #d6deea', borderRadius: 12,
   padding: 16, margin: '14px 0',
 };
-const control: React.CSSProperties = {
+const control: CSSProperties = {
   display: 'block', width: '100%', boxSizing: 'border-box',
   padding: 12, fontSize: 16, margin: '8px 0',
 };
-const actions: React.CSSProperties = {
+const actions: CSSProperties = {
   display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 8,
 };
-const btn: React.CSSProperties = { minHeight: 44 };
+const btn: CSSProperties = { minHeight: 44 };
 
 type Props = { sessionId: string; role: Role; userId: string };
 

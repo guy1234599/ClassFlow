@@ -1,0 +1,36 @@
+name: Ex2 candidate checks
+on:
+  push:
+    branches: [feat/ex2-design-and-demo-candidate]
+  pull_request:
+    branches: [main]
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - name: Install web dependencies
+        run: npm ci
+        working-directory: client
+      - name: Build web
+        run: npm run build
+        working-directory: client
+      - name: Lint web
+        run: npm run lint
+        working-directory: client
+  api-mocks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install small API test dependencies (no model/GPU)
+        run: pip install 'fastapi>=0.115,<1' 'python-multipart>=0.0.9,<1' 'Pillow>=10,<13' 'httpx>=0.27,<1' 'pytest>=8,<10'
+      - name: Run API tests
+        run: python -m pytest -q server/test_headcount_api.py
