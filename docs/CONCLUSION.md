@@ -1,0 +1,10 @@
+# ClassFlow — Preliminary Conclusion
+ClassFlow is a design-first, mobile-oriented classroom companion combining attendance, feedback, polls, lecture summary and homework review. The instructor especially emphasizes attendance and an actual ten-minute demo.
+
+**Supported outcomes:** React/Vite and Supabase Auth/RLS/Realtime prototypes were previously tested. General person detectors performed poorly on dense class imagery; a specialized head detector returned 36 predicted boxes vs 35 definite manually drawn person regions, with 33 *provisional geometric* matches. This motivates domain-specific tool selection and a strict separation of anonymous headcount from named attendance.
+
+**New engineering artifacts:** requirements, user stories, layered components, UML, test strategy, threat/privacy assessment and a classroom demo plan. A synthetic Java homework-review trial and video-container metadata check support feasibility, not production quality.
+
+**Limitations:** the current GitHub main branch is a login/session status prototype, not a finished multi-feature application. Proposed database migration and web UI require real deployment and testing. Additional model photos, AI review validity, licensing, privacy clearance, actual phone usage and live demo remain open.
+
+**Final result fields:** full attendance + CSV [PENDING]; feedback/polls [PENDING]; phone demo [PENDING]; classroom presentation [PENDING]; submission form [PENDING]. Do not change these to PASS without evidence.

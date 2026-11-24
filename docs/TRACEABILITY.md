@@ -1,0 +1,17 @@
+# ClassFlow — Traceability to 12 Ex2 To-Do Items
+| Assignment item | Delivered design artifact | Actual completion |
+|---|---|---|
+| 1. Repository + README | Existing README, repo | Present; update status after tests |
+| 2. Instructor form | Link in original assignment | Requires user submission |
+| 3. Technical tools report + tested tools | docs/TECHNICAL_REPORT.md + docs/EXPERIMENTS_UPDATE.md | Multiple real trials; video/homework still limited |
+| 4. Scope of Work | docs/SOW.md | Existing draft |
+| 5. SRS | docs/SRS.md | Prepared |
+| 6. User stories / use cases | docs/USE_CASES.md | Prepared |
+| 7. Main software components | docs/ARCHITECTURE.md | Prepared |
+| 8. Low-level class and sequence UML | docs/UML.md | Prepared |
+| 9. Testing strategy for classes | docs/TEST_STRATEGY.md | Prepared, live tests pending |
+| 10. KISS web application | Existing React/Supabase prototype + proposed UI/DB code | Not fully verified |
+| 11. Real 10-minute class demo | docs/DEMO_RUNBOOK.md | Not yet performed |
+| 12. Short conclusions | docs/CONCLUSION.md | Provisional; update after tests |
+
+**Requirement mapping:** FR-01..02 → AuthGateway/SessionService → AUTH/SES → demo 1–2; FR-03..07 → AttendanceService/CSV exporter → ATT → demo 3–4; FR-08..09 → FeedbackService → FDB → demo 5; FR-10..12 → PollService → POL → demo 6; FR-13..14 → HeadcountAdapter → AI → demo 7; FR-15 → Transcript/SummaryAdapters → VID → demo 8; FR-16 → HomeworkReviewAdapter → HWK → demo 8; FR-17..18 → Browser/Realtime → UX/RT → throughout.

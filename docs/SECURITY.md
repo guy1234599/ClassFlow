@@ -1,0 +1,13 @@
+# ClassFlow — Privacy and Security Notes
+- No real student roster, photos, video, assignment submissions, tokens or secrets in repository.
+- Use separate synthetic lecturer/student Auth identities for demo.
+- User IDs come from Auth session; student cannot forge another person's attendance or vote.
+- RLS and DB uniqueness enforce rights and concurrency; UI button disabling is not security.
+- One-class prototype policies are not sufficient for multi-course rollout; add ownership and enrollment.
+- QR link is navigation convenience, **not proof of physical presence**.
+- CSV must quote values and neutralize spreadsheet formula prefixes.
+- Headcount image predicts total heads; no face recognition or identity mapping.
+- Homework feedback may only compare permitted, anonymized patterns; external LLM must not see raw private peers' work without authorization.
+- Recording/transcription requires permission; summaries reviewed against source.
+- YOLOv8s/Ultralytics AGPL-3.0 compatibility requires review before integration/distribution.
+- Ensure `.env.local`, model checkpoints and instructor media excluded from Git.
