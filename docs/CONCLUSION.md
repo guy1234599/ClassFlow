@@ -8,3 +8,6 @@ ClassFlow is a design-first, mobile-oriented classroom companion combining atten
 **Limitations:** the current GitHub main branch is a login/session status prototype, not a finished multi-feature application. Proposed database migration and web UI require real deployment and testing. Additional model photos, AI review validity, licensing, privacy clearance, actual phone usage and live demo remain open.
 
 **Final result fields:** full attendance + CSV [PENDING]; feedback/polls [PENDING]; phone demo [PENDING]; classroom presentation [PENDING]; submission form [PENDING]. Do not change these to PASS without evidence.
+
+### New work on 2026-11-28
+Gemini lecture-summary adapter/UI prepared and **9 mocked offline API tests passed**. This does not yet establish actual model output correctness. Attendance, feedback, polls and photo headcount were successfully exercised manually by the student after this document's initial draft; further RLS bypass and smartphone validation remain pending.

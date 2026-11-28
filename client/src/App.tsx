@@ -4,6 +4,7 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase } from './lib/supabase';
 import ClassroomWorkflows from './components/ClassroomWorkflows';
 import HeadcountPanel from './components/HeadcountPanel';
+import GeminiLecturePanel from './components/GeminiLecturePanel';
 
 type ClassSession = {
   id: string;
@@ -140,6 +141,9 @@ function App() {
           {selectedSessionId && role === 'lecturer' && (
             <HeadcountPanel key={'headcount-' + selectedSessionId}
               sessionId={selectedSessionId}/>
+          )}
+          {selectedSessionId && role === 'lecturer' && (
+            <GeminiLecturePanel key={'lecture-' + selectedSessionId}/>
           )}
           {!sessions.length && <p>No class sessions yet.</p>}
         </section>

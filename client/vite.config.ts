@@ -7,6 +7,10 @@ export default defineConfig({
   // Dev-only: Vite proxies browser uploads to the local Python YOLO service.
   server: {
     proxy: {
+      '/api/gemini': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: true,
+      },
       '/api/headcount': {
         target: 'http://127.0.0.1:8000',
         changeOrigin: true,

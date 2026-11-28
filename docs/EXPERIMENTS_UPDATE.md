@@ -29,3 +29,7 @@ YOLOv8s Head Detection checkpoint `v8s-head.pt` is a promising offline experimen
 
 ## Integration candidate follow-up
 The browser-to-local-Python headcount integration and API mock tests were added on 2026-11-24. They do not change the model accuracy evidence above. The previous 36 raw detections belong to the earlier offline CLI experiment, **not** to a live end-to-end run of the new API. Threshold/IoU are configured to correspond to that CLI run; exact reproduction must be checked on the user's local weight/image.
+
+
+## 2026-11-28 Gemini lecture-summary candidate
+A Gemini Files API + `gemini-2.5-flash` lecture-summary adapter and lecturer UI were implemented in the draft branch, using a strict local-only Python service, explicit media permission checkbox, temp-file cleanup and no persisted recording. **Offline mocked API contract tests: 9 passed** in the author's isolated environment. A live Google API call using a real authorized clip, quota validation, build/CI and human evaluation are **not yet verified**. This is an experiment candidate, not a claim of completed ML lecture summary.

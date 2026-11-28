@@ -15,3 +15,6 @@
 | 12. Short conclusions | docs/CONCLUSION.md | Provisional; update after tests |
 
 **Requirement mapping:** FR-01..02 → AuthGateway/SessionService → AUTH/SES → demo 1–2; FR-03..07 → AttendanceService/CSV exporter → ATT → demo 3–4; FR-08..09 → FeedbackService → FDB → demo 5; FR-10..12 → PollService → POL → demo 6; FR-13..14 → HeadcountAdapter → AI → demo 7; FR-15 → Transcript/SummaryAdapters → VID → demo 8; FR-16 → HomeworkReviewAdapter → HWK → demo 8; FR-17..18 → Browser/Realtime → UX/RT → throughout.
+
+### Gemini summary implementation note (2026-11-28)
+Feature #4 now has candidate files `server/gemini_summary_api.py` and `client/src/components/GeminiLecturePanel.tsx`. The design and mocked API tests exist, but no real recording and API key were tested. Do not label feature #4 complete until the live acceptance test in `docs/GEMINI_LECTURE_DEMO.md` passes.

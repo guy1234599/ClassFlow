@@ -24,6 +24,10 @@ INFERENCE_LOCK = threading.Lock()
 
 app = FastAPI(title="ClassFlow — Local Headcount API", version="0.1.0")
 
+# Same localhost-only FastAPI service; Gemini credentials stay server-side.
+from .gemini_summary_api import router as gemini_router
+app.include_router(gemini_router)
+
 
 @lru_cache(maxsize=1)
 def load_model():

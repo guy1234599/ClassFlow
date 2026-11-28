@@ -2,7 +2,7 @@
 
 **Course:** Introduction to Software Engineering (OOP / OOD)  
 **Assignment:** Ex2 — Vibe Coding & Deep Designing  
-**Project status:** Planning / prototype development (not yet implemented)
+**Project status:** Design-first local prototype: attendance, feedback, polls, and YOLO demonstrated; Gemini lecture summary is a candidate pending real provider test.
 
 ## 1. Problem Statement
 
@@ -134,3 +134,8 @@ The assignment calls for:
 ## Local YOLO Headcount Demo (candidate branch)
 
 A lecturer-only React panel can upload a JPEG/PNG/WebP to a **local FastAPI/YOLOv8s** service. The API returns bounding boxes and an anonymous count; the lecturer can correct the total and download a UTF-8 CSV. The model checkpoint is **not** in GitHub. See [YOLO local demo instructions](docs/YOLO_LOCAL_DEMO.md) for safe worktree setup, the existing Python virtualenv, separate Python and Vite terminals, and tests. **Not a production deployment or face recognition.**
+
+
+## Gemini lecture-summary prototype (optional local demo)
+
+A lecturer can upload a permitted MP4 (up to 25 MB) to request an **unverified** Hebrew/English summary from Gemini. The key stays in the Python server environment, never in React. The video passes through Google's Files API and is deleted when finished; the result remains local to the browser and isn't saved to Supabase. This is not a finished deployment. See [`docs/GEMINI_LECTURE_DEMO.md`](docs/GEMINI_LECTURE_DEMO.md) for setup, limitations, privacy and testing. No API key or real student recording is committed.
