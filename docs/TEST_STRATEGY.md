@@ -37,3 +37,7 @@
 | SEC-01 | Secrets and sensitive media absent from Git | Scan passes |
 
 **Execution log fields:** date, environment, tested SHA, fixture, expected, actual, pass/fail, evidence. Do not mark PASS based on planned code. Pilot measurements are documented in EXPERIMENTS_UPDATE.md.
+
+## Executed SQL acceptance batch — 2026-11-28
+
+The student executed `db/classflow_rls_acceptance.sql` in Supabase SQL Editor and supplied the complete result table: **18 PASS, 0 FAIL, 0 INCONCLUSIVE**. Detailed scenario mapping and limits are recorded in [`RLS_ACCEPTANCE.md`](RLS_ACCEPTANCE.md). These results cover RLS and database constraints under a simulated authenticated student; do not infer completion of the remaining UI, concurrency and production-authorization tests.

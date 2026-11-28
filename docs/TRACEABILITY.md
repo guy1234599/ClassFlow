@@ -26,3 +26,7 @@ Feature #5 now has `server/gemini_homework_api.py`, `client/src/components/Gemin
 
 ### Feature #5 live test update (2026-11-28)
 The student exercised the homework-comparison UI with two synthetic Java source files and a rubric. Human comparison found three known defects correctly identified in the returned draft; a separate Java acceptance suite independently confirmed A 5/5 pass and B 2/5 pass. Reproducible fixtures are in `tests/fixtures/gemini_homework/`. The larger security, grading reliability, and privacy acceptance requirements remain open; do not misstate this as production completion.
+
+
+### Database acceptance evidence (2026-11-28)
+Item 9 (testing strategy) now has a reproducible, executed RLS/constraints SQL suite: `db/classflow_rls_acceptance.sql`; the student's result log in `docs/RLS_ACCEPTANCE.md` reports 18/18 PASS. Class-specific signed-identity, phone and concurrency scenarios are still not verified.

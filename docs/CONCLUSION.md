@@ -19,3 +19,7 @@ The student supplied a Gemini-generated Hebrew draft of the public CS50 *Linear 
 
 ### Live Gemini homework evidence (2026-11-28)
 A user-provided draft compared two synthetic Java attendance registries. Independent OpenJDK 21 tests passed 5/5 for A, 2/5 for B; Gemini recognized all three engineered B defects (null handling, duplicate result, representation exposure) without a confirmed false positive on this fixture. The review omitted some rubric-requested concrete examples, exact expected/actual outcomes, and independent method-by-method detail. This is a successful *bounded experiment*, not proof of general automated-grading reliability; human verification remains required. See `docs/EXPERIMENTS_UPDATE.md` and `tests/fixtures/gemini_homework/`.
+
+
+### Database acceptance milestone (2026-11-28)
+The student ran the consolidated Supabase RLS/constraint test suite and reported **18/18 PASS**. This supports prototype-level integrity and privacy for the covered SQL scenarios. It is not equivalent to external security certification or authenticated end-to-end testing. Full attendance CSV (named roster), phone UX and classroom demonstration remain pending.
