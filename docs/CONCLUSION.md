@@ -15,3 +15,7 @@ Gemini lecture-summary adapter/UI prepared and **9 mocked offline API tests pass
 
 ### Live Gemini content evaluation (2026-11-28)
 The student supplied a Gemini-generated Hebrew draft of the public CS50 *Linear Search* short after switching to a working Gemini model. The draft agreed with all six independently checked main facts in the official transcript; generated timestamps were not independently checked and there are minor wording/inference qualifications. This establishes one successful video-summary feasibility trial, not production-ready accuracy or broad model reliability. The live homework comparison trial is still pending.
+
+
+### Live Gemini homework evidence (2026-11-28)
+A user-provided draft compared two synthetic Java attendance registries. Independent OpenJDK 21 tests passed 5/5 for A, 2/5 for B; Gemini recognized all three engineered B defects (null handling, duplicate result, representation exposure) without a confirmed false positive on this fixture. The review omitted some rubric-requested concrete examples, exact expected/actual outcomes, and independent method-by-method detail. This is a successful *bounded experiment*, not proof of general automated-grading reliability; human verification remains required. See `docs/EXPERIMENTS_UPDATE.md` and `tests/fixtures/gemini_homework/`.

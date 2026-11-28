@@ -10,7 +10,7 @@ synthetic submissions.
 - Lecturer selects two single-file Java/Python/TypeScript/JS/text submissions
   (UTF-8, up to 80 KB each), provides a rubric (1–4000 chars), selects
   Hebrew/English and confirms permission.
-- React POSTs to localhost FastAPI; the server calls `gemini-2.5-flash` via
+- React POSTs to localhost FastAPI; the server calls `gemini-3.1-flash-lite` via
   `google-genai` using the key in the **server** environment only.
 - Gemini receives a prompt to review each solution and compare them, cite
   methods/lines and flag unknowns. The output is explicitly a **draft**.
@@ -50,3 +50,6 @@ A real classroom implementation would require an approved submission repository
 static analysis, sandboxed unit tests, evidence-linked rubric results, human
 approval, secure sharing, retention policy and fine-grained authorization.
 Admin and self-registration remain Future Work, not Ex2 demo scope.
+
+## First reproducible live trial (2026-11-28)
+The synthetic fixture is committed in `tests/fixtures/gemini_homework/`. Upload `AttendanceRegistryA.java` and `AttendanceRegistryB.java`, copy `rubric.txt`, but **never send `RegistryAcceptanceTests.java` to the model**. Run the independent Java tests separately with JDK 21. The user-provided Gemini draft detected all 3 deliberately injected defects; see `docs/EXPERIMENTS_UPDATE.md` for actual 5-test execution results and limitations. This is not evidence of autonomous grading or the safety of uploading private student submissions.

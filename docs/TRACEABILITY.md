@@ -22,3 +22,7 @@ Feature #4 now has candidate files `server/gemini_summary_api.py` and `client/sr
 
 ### Gemini homework review candidate (2026-11-28)
 Feature #5 now has `server/gemini_homework_api.py`, `client/src/components/GeminiHomeworkPanel.tsx`, and a test plan in `docs/GEMINI_HOMEWORK_DEMO.md`. Mocked tests pass, but a live Gemini API evaluation against synthetic code fixtures and human checks is still pending.
+
+
+### Feature #5 live test update (2026-11-28)
+The student exercised the homework-comparison UI with two synthetic Java source files and a rubric. Human comparison found three known defects correctly identified in the returned draft; a separate Java acceptance suite independently confirmed A 5/5 pass and B 2/5 pass. Reproducible fixtures are in `tests/fixtures/gemini_homework/`. The larger security, grading reliability, and privacy acceptance requirements remain open; do not misstate this as production completion.

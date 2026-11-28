@@ -22,7 +22,7 @@ from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 router = APIRouter(prefix="/api/gemini", tags=["gemini-demo"])
 
 MAX_VIDEO_BYTES = 25 * 1024 * 1024  # demo guardrail, NOT a Gemini limit
-MODEL = os.getenv("CLASSFLOW_GEMINI_MODEL", "gemini-2.5-flash")
+MODEL = os.getenv("CLASSFLOW_GEMINI_MODEL", "gemini-3.1-flash-lite")
 
 
 def check_mp4(content: bytes) -> bool:

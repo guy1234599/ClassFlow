@@ -1,0 +1,13 @@
+Assignment: Implement a Java class that records student IDs attending one class session. The class exposes these public methods:
+
+- boolean register(String studentId): return true only when a previously absent, valid ID was actually added; return false for null, empty/whitespace-only IDs, and duplicates. Ignore surrounding whitespace by calling trim(). IDs are case-sensitive.
+- boolean isRegistered(String studentId): return true only when that normalized ID is stored; return false for null or blank input.
+- int count(): return the number of DISTINCT registered student IDs.
+- Collection<String> snapshot(): return the registered IDs without letting callers modify the registry by changing the returned collection.
+
+Nonfunctional expectations:
+- Prefer encapsulation: private mutable fields and no representation exposure.
+- register, isRegistered and count should have average O(1) time complexity where practical.
+- Readable, maintainable Java code; no extra dependencies.
+
+Review instructions: Evaluate submission A and submission B independently against EACH requirement. For every suspected defect, point to the specific method and concrete counterexample input or action, and explain the expected versus actual result. Distinguish certain violations from suspected ones. Then compare correctness, edge cases, encapsulation, and complexity. Suggest targeted improvements. Do not assume or claim that you compiled or executed the programs. Provide the report in Hebrew.

@@ -17,7 +17,7 @@
    & $py -m pip install -r .\server\requirements.txt
    & $py -m pytest -q .\server\test_headcount_api.py .\server\test_gemini_summary_api.py
    ```
-3. Generate your own API key at https://aistudio.google.com/apikey and check whether `gemini-2.5-flash` has an active **Free** quota for your project at https://aistudio.google.com/rate-limit . **Do not paste your key into ChatGPT, client source, screenshots or GitHub**. The free tier is rate-limited and may use submitted content to improve Google products.
+3. Generate your own API key at https://aistudio.google.com/apikey and check whether `gemini-3.1-flash-lite` has an active **Free** quota for your project at https://aistudio.google.com/rate-limit . **Do not paste your key into ChatGPT, client source, screenshots or GitHub**. The free tier is rate-limited and may use submitted content to improve Google products.
 4. In the *same server terminal*, set the key using your own local method, for example:
    ```powershell
    $env:GEMINI_API_KEY = Read-Host 'Enter your Gemini API key (keep terminal private)'
@@ -43,11 +43,14 @@
 - Explicitly label video summarization as prototype, not automatic authoritative lecture notes.
 
 ## Architecture / design decisions
-`Lecturer React` → `POST /api/gemini/lecture-summary` (Vite localhost proxy) → `FastAPI` → `Gemini Files API` (upload + status polling) → `gemini-2.5-flash` summarization → draft returned → lecturer checks/downloads.
+`Lecturer React` → `POST /api/gemini/lecture-summary` (Vite localhost proxy) → `FastAPI` → `Gemini Files API` (upload + status polling) → `gemini-3.1-flash-lite` summarization → draft returned → lecturer checks/downloads.
 
-The browser **never gets `GEMINI_API_KEY`**. Model selected by server environment `CLASSFLOW_GEMINI_MODEL`, default `gemini-2.5-flash`. The implementation does not persist files or results in Supabase.
+The browser **never gets `GEMINI_API_KEY`**. Model selected by server environment `CLASSFLOW_GEMINI_MODEL`, default `gemini-3.1-flash-lite`. The implementation does not persist files or results in Supabase.
 
 ## Limitations and future work
 Long lecture videos exceed the demo cap; production requires resumable uploads, progress, background jobs, durable storage (consent), per-user access control, retention policy, upload scanning, rate limiting, queueing, cost monitoring, validation of timestamps against transcripts, and publish/review workflow. Video has no access to classroom identity.
 
 **Do not claim a free quota is universally available:** Google limits differ by region and active project; confirm on AI Studio.
+
+## Model compatibility note (2026-11-28)
+A new project key returned HTTP 404 for `gemini-2.5-flash`; `gemini-3.1-flash-lite` answered a real text test and produced a user-shared CS50 lecture summary through ClassFlow. The default was changed to the tested model, but providers may retire models or vary quota by account. Override using `CLASSFLOW_GEMINI_MODEL` and record the model in each experiment.

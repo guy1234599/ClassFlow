@@ -13,7 +13,7 @@ from typing import Literal
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 
 router = APIRouter(prefix='/api/gemini', tags=['gemini-demo'])
-MODEL = os.getenv('CLASSFLOW_GEMINI_MODEL', 'gemini-2.5-flash')
+MODEL = os.getenv('CLASSFLOW_GEMINI_MODEL', 'gemini-3.1-flash-lite')
 MAX_SOURCE_BYTES = 80_000
 MAX_RUBRIC_CHARS = 4_000
 ALLOWED_SUFFIXES = {'.java', '.py', '.ts', '.tsx', '.js', '.txt', '.md'}

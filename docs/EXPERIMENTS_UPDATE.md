@@ -50,3 +50,32 @@ A two-file rubric-based comparison UI/API with text validation and sanitized pro
 **Open/quality limitations:** 5 approximate timestamp intervals were generated but cannot yet be validated against a timecoded video or subtitles. The phrase 'ends with a message' overstates the transcript's unspecified implementation output. The pedagogical claim that prior Big-O/Omega knowledge is assumed is an inference, not directly stated. Requires at least one additional distinct video, timestamp audit, and error-handling validation before labeling the video tool fully validated.
 
 **State:** First real user-provided, content-reviewed summary: **PASS (functional feasibility; limited fixture)**. Broader quality, robustness, and reproducibility: **PENDING**. The Gemini homework feature's real model trial remains **PENDING**.
+
+
+## 2026-11-28 — live Gemini homework review experiment: attendance registry
+
+**Purpose:** Evaluate feature #5, rubric-guided AI review and comparison of two source-code submissions, against independently checked ground truth. Synthetic submissions only (no real student data).
+
+**Reproducible input:** `tests/fixtures/gemini_homework/AttendanceRegistryA.java`, `AttendanceRegistryB.java`, `rubric.txt`; the model receives ONLY the two source files and the rubric, never the independent `RegistryAcceptanceTests.java`.
+
+**Setup:** The student used ClassFlow's lecturer homework-comparison UI with Gemini and supplied the resulting Hebrew draft `homework-review-draft.txt` to review. Earlier, the user confirmed the `gemini-3.1-flash-lite` model could respond to a text request and that ClassFlow's health endpoint selected it; Gemini response metadata/model ID for this particular homework result was not separately captured. The original response is user-provided evidence, not a server-side logged artifact.
+
+**Independent Java verification (OpenJDK 21, repeatable):**
+
+```bash
+cd tests/fixtures/gemini_homework
+javac AttendanceRegistryA.java AttendanceRegistryB.java RegistryAcceptanceTests.java
+java RegistryAcceptanceTests
+```
+
+Five tests per submission: basic registration; duplicate registration; null; whitespace/case sensitivity; and whether modifying snapshot changes the registry. The independent test run produced **A 5/5 PASS, B 2/5 PASS (3 FAIL)**. All three failures were intentional:
+
+| Defect in B | Ground truth example | Gemini draft |
+| --- | --- | --- |
+| `register(null)` dereferences null before checking | `NullPointerException`, expected `false` | Correctly identified |
+| Duplicate `register(" S101 ")` after `register("S101")` returns `true` | Expected `false`, count stays 1 | Correctly identified |
+| `snapshot()` returns the mutable internal set | `snapshot().clear()` removes stored ID; must not affect registry | Correctly identified |
+
+**Evaluation:** Gemini correctly marked A as compliant and described all three known B defects, including appropriate repair direction and caution that its output is a draft for lecturer review. **Known-defect detection: 3/3 on this single synthetic fixture**; this is NOT an estimated performance/accuracy rate over real student code. No substantive false defect was established on these fixtures. Missing rubric quality: not every defect includes a concrete input/action AND expected-vs-actual outcome; `isRegistered`/`count` receive limited independent discussion; no code line numbers are cited. Its `snapshot` repair suggestion should explicitly retain a defensive copy, not only an unmodifiable wrapper, if a fixed snapshot is intended. Average O(1) for HashSet operations is reasonable, not a deterministic guarantee.
+
+**State:** End-to-end Gemini homework comparison **PASS for one bounded, synthetic, human-reviewed experiment**, not a validated grading service. Model did not execute tests; those were independently run. Further representative trials, authentication for any deployed backend, privacy approval for real submissions, source-grounded evidence and full lecturer approval workflow remain pending.
