@@ -18,3 +18,7 @@
 
 ### Gemini summary implementation note (2026-11-28)
 Feature #4 now has candidate files `server/gemini_summary_api.py` and `client/src/components/GeminiLecturePanel.tsx`. The design and mocked API tests exist, but no real recording and API key were tested. Do not label feature #4 complete until the live acceptance test in `docs/GEMINI_LECTURE_DEMO.md` passes.
+
+
+### Gemini homework review candidate (2026-11-28)
+Feature #5 now has `server/gemini_homework_api.py`, `client/src/components/GeminiHomeworkPanel.tsx`, and a test plan in `docs/GEMINI_HOMEWORK_DEMO.md`. Mocked tests pass, but a live Gemini API evaluation against synthetic code fixtures and human checks is still pending.

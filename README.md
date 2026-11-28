@@ -139,3 +139,8 @@ A lecturer-only React panel can upload a JPEG/PNG/WebP to a **local FastAPI/YOLO
 ## Gemini lecture-summary prototype (optional local demo)
 
 A lecturer can upload a permitted MP4 (up to 25 MB) to request an **unverified** Hebrew/English summary from Gemini. The key stays in the Python server environment, never in React. The video passes through Google's Files API and is deleted when finished; the result remains local to the browser and isn't saved to Supabase. This is not a finished deployment. See [`docs/GEMINI_LECTURE_DEMO.md`](docs/GEMINI_LECTURE_DEMO.md) for setup, limitations, privacy and testing. No API key or real student recording is committed.
+
+
+## Gemini homework review prototype
+
+Two **authorized or synthetic** single-file source submissions can be compared against a lecturer-supplied rubric via a local-only Python endpoint and the Gemini API. The result is an **unverified draft**, not grading, plagiarism detection, code compilation or a comparison of real student work. See [`docs/GEMINI_HOMEWORK_DEMO.md`](docs/GEMINI_HOMEWORK_DEMO.md). No data is persisted or committed.

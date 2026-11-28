@@ -33,3 +33,7 @@ The browser-to-local-Python headcount integration and API mock tests were added 
 
 ## 2026-11-28 Gemini lecture-summary candidate
 A Gemini Files API + `gemini-2.5-flash` lecture-summary adapter and lecturer UI were implemented in the draft branch, using a strict local-only Python service, explicit media permission checkbox, temp-file cleanup and no persisted recording. **Offline mocked API contract tests: 9 passed** in the author's isolated environment. A live Google API call using a real authorized clip, quota validation, build/CI and human evaluation are **not yet verified**. This is an experiment candidate, not a claim of completed ML lecture summary.
+
+
+## 2026-11-28 Gemini homework candidate
+A two-file rubric-based comparison UI/API with text validation and sanitized provider errors has been added. **10 offline contract tests passed with a mocked Gemini model**. No real model comparison has yet been verified; a real, consented or synthetic two-submission trial remains required. Gemini outputs should never be treated as verified grades or evidence of code execution.
