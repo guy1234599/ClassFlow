@@ -11,3 +11,7 @@ ClassFlow is a design-first, mobile-oriented classroom companion combining atten
 
 ### New work on 2026-11-28
 Gemini lecture-summary adapter/UI prepared and **9 mocked offline API tests passed**. This does not yet establish actual model output correctness. Attendance, feedback, polls and photo headcount were successfully exercised manually by the student after this document's initial draft; further RLS bypass and smartphone validation remain pending.
+
+
+### Live Gemini content evaluation (2026-11-28)
+The student supplied a Gemini-generated Hebrew draft of the public CS50 *Linear Search* short after switching to a working Gemini model. The draft agreed with all six independently checked main facts in the official transcript; generated timestamps were not independently checked and there are minor wording/inference qualifications. This establishes one successful video-summary feasibility trial, not production-ready accuracy or broad model reliability. The live homework comparison trial is still pending.

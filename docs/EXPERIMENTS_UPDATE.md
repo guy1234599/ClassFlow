@@ -37,3 +37,16 @@ A Gemini Files API + `gemini-2.5-flash` lecture-summary adapter and lecturer UI 
 
 ## 2026-11-28 Gemini homework candidate
 A two-file rubric-based comparison UI/API with text validation and sanitized provider errors has been added. **10 offline contract tests passed with a mocked Gemini model**. No real model comparison has yet been verified; a real, consented or synthetic two-submission trial remains required. Gemini outputs should never be treated as verified grades or evidence of code execution.
+
+
+## 2026-11-28 — first live Gemini video summary review (user-reported run)
+
+**Input:** Harvard CS50 Shorts, *Linear Search*, Doug Lloyd; authorized public educational short, MP4 chosen by the user. Official source transcript: https://cdn.cs50.net/2017/fall/shorts/linear_search/lang/en/linear_search.txt .
+
+**Tool and setup:** ClassFlow's browser -> local FastAPI -> Google Gemini Files API. The user reported selecting `gemini-3.1-flash-lite` after `gemini-2.5-flash` returned HTTP 404 ('no longer available to new users'). A subsequent 3.8 Flash request timed out; 3.1 Flash Lite answered an independent short text API call, and its name appeared in ClassFlow's local health response. A prior video attempt returned 502 (the backend still obscures upstream error details). The user then provided the full content of a generated Hebrew lecture summary (`lecture-summary-draft.txt`) for human evaluation. The summary content is evidence of successful output; exact API timing, HTTP status, Google billing, and which MP4 encoding was used were not independently captured in a machine-readable request log.
+
+**Reference check:** Compared the shared draft against CS50's publicly published *Linear Search* transcript. Six content checks match: definition of linear search; left-to-right traversal; successful search for 9; unsuccessful search for 50; worst case O(n); best case Omega(1). **Result: 6/6 core content checks matched transcript.** This is a small qualitative checklist, NOT a model accuracy rate.
+
+**Open/quality limitations:** 5 approximate timestamp intervals were generated but cannot yet be validated against a timecoded video or subtitles. The phrase 'ends with a message' overstates the transcript's unspecified implementation output. The pedagogical claim that prior Big-O/Omega knowledge is assumed is an inference, not directly stated. Requires at least one additional distinct video, timestamp audit, and error-handling validation before labeling the video tool fully validated.
+
+**State:** First real user-provided, content-reviewed summary: **PASS (functional feasibility; limited fixture)**. Broader quality, robustness, and reproducibility: **PENDING**. The Gemini homework feature's real model trial remains **PENDING**.
