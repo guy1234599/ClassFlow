@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { supabase } from '../lib/supabase';
 
+type CorrectionRequest = { id: string; desired_present: boolean; reason: string; status: string; created_at: string };
 type AttendanceStatus = {
   configured: boolean; registered_count: number; confirmed_count?: number;
   remaining?: number; checked_in?: boolean; over_capacity?: boolean;
@@ -27,6 +28,7 @@ export default function StudentAttendancePanel({ sessionId, joinToken, sessionSt
 }) {
   const [state, setState] = useState<AttendanceStatus | null>(null);
   const [name, setName] = useState('');
+  const [requests, setRequests] = useState<CorrectionRequest[]>([]);
   const [correctionReason, setCorrectionReason] = useState('');
   const [desiredPresent, setDesiredPresent] = useState(true);
   const [cancelReason, setCancelReason] = useState('Registered by mistake');
@@ -36,12 +38,18 @@ export default function StudentAttendancePanel({ sessionId, joinToken, sessionSt
   const [locationNotice, setLocationNotice] = useState('');
 
   async function refresh() {
-    const [a, p] = await Promise.all([
+    const [a, p, r] = await Promise.all([
       supabase.rpc('classflow_attendance_status', { p_session_id: sessionId }),
       supabase.from('profiles').select('display_name').eq('id', userId).single(),
+      supabase.from('attendance_correction_requests')
+        .select('id,desired_present,reason,status,created_at')
+        .eq('session_id', sessionId).eq('student_id', userId)
+        .order('created_at', { ascending: false }).limit(10),
     ]);
     if (a.error) throw a.error;
     if (p.error) throw p.error;
+    if (r.error) throw r.error;
+    setRequests((r.data ?? []) as CorrectionRequest[]);
     setState(a.data as AttendanceStatus);
     setName(String(p.data?.display_name || ''));
   }
@@ -134,7 +142,11 @@ export default function StudentAttendancePanel({ sessionId, joinToken, sessionSt
     </select>
     <label htmlFor="request-reason">Explain your request</label>
     <textarea id="request-reason" style={input} rows={2} maxLength={1000} value={correctionReason} onChange={e => setCorrectionReason(e.target.value)} />
-    <button type="button" style={btn} disabled={busy || correctionReason.trim().length < 3} onClick={requestCorrection}>Send request to lecturer</button>
+    <button type="button" style={btn} disabled={busy || correctionReason.trim().length < 3 || requests.some(r => r.status === 'pending')} onClick={requestCorrection}>Send request to lecturer</button>
+    {requests.length > 0 && <div aria-label="My correction requests">
+      <h4>My correction requests</h4>
+      <ul>{requests.map(r => <li key={r.id}>{r.desired_present ? 'Request present' : 'Request absent'} · {r.status} · {r.reason}</li>)}</ul>
+    </div>}
     <h4>Details for attendance report</h4>
     <label htmlFor="my-display-name">My display name</label>
     <input id="my-display-name" style={input} maxLength={120} value={name} onChange={e => setName(e.target.value)} />

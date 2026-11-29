@@ -27,6 +27,10 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [approvedHeadcount, setApprovedHeadcount] = useState<ApprovedHeadcount | null>(null);
   const [joinSessionId, setJoinSessionId] = useState<string | null>(null);
+  const [newCourse, setNewCourse] = useState('');
+  const [newSessionTitle, setNewSessionTitle] = useState('');
+  const [creatingSession, setCreatingSession] = useState(false);
+  const [lecturerTab, setLecturerTab] = useState<'classroom' | 'attendance' | 'ai'>('classroom');
   const joinToken = new URLSearchParams(window.location.search).get('join');
 
   useEffect(() => {
@@ -103,6 +107,32 @@ function App() {
     setLoading(false);
   }
 
+  async function createSession(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (role !== 'lecturer' || !session || !newCourse.trim() || !newSessionTitle.trim()) return;
+    setCreatingSession(true);
+    setMessage('');
+    try {
+      const created = await supabase.from('class_sessions').insert({
+        course_name: newCourse.trim(),
+        session_title: newSessionTitle.trim(),
+        starts_at: new Date().toISOString(),
+        status: 'scheduled',
+      }).select('id').single();
+      if (created.error) throw created.error;
+      await loadData(session.user.id);
+      setSelectedSessionId(created.data.id);
+      setLecturerTab('classroom');
+      setNewCourse('');
+      setNewSessionTitle('');
+      setMessage('New class session created. Open it to start attendance and polls.');
+    } catch (error: unknown) {
+      setMessage(error instanceof Error ? error.message : String(error));
+    } finally {
+      setCreatingSession(false);
+    }
+  }
+
   async function handleLogout() {
     setLoading(true);
     const { error } = await supabase.auth.signOut();
@@ -114,6 +144,8 @@ function App() {
       setSessions([]);
       setSelectedSessionId(null);
       setJoinSessionId(null);
+      setLecturerTab('classroom');
+      setApprovedHeadcount(null);
       setPassword('');
       setMessage('Signed out successfully');
     }
@@ -145,6 +177,16 @@ function App() {
           <p>Role: <strong>{role || 'Loading...'}</strong></p>
           <button type="button" onClick={handleLogout} disabled={loading}>Sign out</button>
           <h2>Class sessions</h2>
+          {role === 'lecturer' && <form onSubmit={createSession} style={{ border: '1px solid #cbd5e1', borderRadius: 10, padding: 16, background: '#fff', maxWidth: 600 }}>
+            <h3>Create a session</h3>
+            <label htmlFor="new-course-name">Course</label>
+            <input id="new-course-name" value={newCourse} maxLength={120}
+              onChange={e => setNewCourse(e.target.value)} required />
+            <label htmlFor="new-session-title">Session title</label>
+            <input id="new-session-title" value={newSessionTitle} maxLength={160}
+              onChange={e => setNewSessionTitle(e.target.value)} required />
+            <button disabled={creatingSession} type="submit">{creatingSession ? 'Creating…' : 'Create session'}</button>
+          </form>}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
             {sessions.map(item => (
               <article key={item.id} style={{ flex: '1 1 240px' }}>
@@ -152,38 +194,54 @@ function App() {
                 <p>Course: {item.course_name}</p>
                 <p>Status: {item.status}</p>
                 <button type="button"
-                  onClick={() => setSelectedSessionId(item.id)}>
+                  onClick={() => {
+                    setSelectedSessionId(item.id);
+                    setLecturerTab('classroom');
+                    setApprovedHeadcount(null);
+                  }}>
                   {selectedSessionId === item.id ? 'Selected' : 'Open classroom'}
                 </button>
               </article>
             ))}
           </div>
-          {selectedSessionId && (role === 'student' || role === 'lecturer') && (
+          {selectedSessionId && role === 'lecturer' && (
+            <nav aria-label="Lecturer features" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 24 }}>
+              {(['classroom', 'attendance', 'ai'] as const).map(tab => (
+                <button type="button" key={tab} aria-current={lecturerTab === tab ? 'page' : undefined}
+                  style={{ background: lecturerTab === tab ? '#1d4ed8' : '#475569', minHeight: 44 }}
+                  onClick={() => setLecturerTab(tab)}>
+                  {tab === 'classroom' ? 'Classroom & polls' : tab === 'attendance' ? 'Attendance & QR' : 'AI tools'}
+                </button>
+              ))}
+            </nav>
+          )}
+          {selectedSessionId && (role === 'student' || (role === 'lecturer' && lecturerTab === 'classroom')) && (
             <ClassroomWorkflows key={selectedSessionId}
-              sessionId={selectedSessionId}
-              role={role}
+              sessionId={selectedSessionId} role={role as 'student' | 'lecturer'}
               userId={session.user.id}
               joinToken={selectedSessionId === joinSessionId ? joinToken : null}/>
           )}
-          {(import.meta.env.DEV || import.meta.env.VITE_CLASSFLOW_ENABLE_LOCAL_AI === 'true') && selectedSessionId && role === 'lecturer' && (
-            <HeadcountPanel key={'headcount-' + selectedSessionId}
-              sessionId={selectedSessionId}
-              onCountConfirmed={(raw, confirmed) => setApprovedHeadcount(prev => ({
-                raw, confirmed, updateId: (prev?.updateId ?? 0) + 1,
-              }))}/>
-          )}
-          {selectedSessionId && role === 'lecturer' && (
+          {selectedSessionId && role === 'lecturer' && lecturerTab === 'attendance' && <>
+            {(import.meta.env.DEV || import.meta.env.VITE_CLASSFLOW_ENABLE_LOCAL_AI === 'true') && (
+              <HeadcountPanel key={'headcount-' + selectedSessionId}
+                sessionId={selectedSessionId}
+                onCountConfirmed={(raw, confirmed) => setApprovedHeadcount(prev => ({
+                  raw, confirmed, updateId: (prev?.updateId ?? 0) + 1,
+                }))}/>
+            )}
             <AttendanceControlPanel key={'gate-' + selectedSessionId}
               sessionId={selectedSessionId}
               status={sessions.find(s => s.id === selectedSessionId)?.status ?? 'unknown'}
               headcount={approvedHeadcount}/>
-          )}
-          {(import.meta.env.DEV || import.meta.env.VITE_CLASSFLOW_ENABLE_LOCAL_AI === 'true') && selectedSessionId && role === 'lecturer' && (
-            <GeminiLecturePanel key={'lecture-' + selectedSessionId}/>
-          )}
-          {(import.meta.env.DEV || import.meta.env.VITE_CLASSFLOW_ENABLE_LOCAL_AI === 'true') && selectedSessionId && role === 'lecturer' && (
-            <GeminiHomeworkPanel key={'homework-' + selectedSessionId}/>
-          )}
+          </>}
+          {selectedSessionId && role === 'lecturer' && lecturerTab === 'ai' &&
+            (import.meta.env.DEV || import.meta.env.VITE_CLASSFLOW_ENABLE_LOCAL_AI === 'true') && <>
+              <GeminiLecturePanel key={'lecture-' + selectedSessionId}/>
+              <GeminiHomeworkPanel key={'homework-' + selectedSessionId}/>
+          </>}
+          {selectedSessionId && role === 'lecturer' && lecturerTab === 'ai' &&
+            !(import.meta.env.DEV || import.meta.env.VITE_CLASSFLOW_ENABLE_LOCAL_AI === 'true') &&
+            <p>AI demos are available only through the lecturer's local trusted Python service. This public static site does not expose an unauthenticated model API.</p>}
           {!sessions.length && <p>No class sessions yet.</p>}
         </section>
       )}
