@@ -41,3 +41,7 @@ Item 9 (testing strategy) now has a reproducible, executed RLS/constraints SQL s
 | FR-27..32: session creation, hosting, trust | [Deployment ADR](DEPLOYMENT_ADR.md) | [Rollout notes](ATTENDANCE_V2_ROLLOUT.md) | QR-14,QR-16 |
 
 The change from browser direct INSERT to database locked RPC requires **new SQL and signed-user acceptance evidence**, not just the previously successful RLS batch.
+
+
+### v2 SQL CI evidence — 2026-11-29
+The GitHub Actions job `attendance-db` on commit `7c0906e` passed: isolated PostgreSQL 16 schema, v2 migration, and 15 simulated attendance-gate acceptance cases. Signed-user Supabase, actual Android GPS, concurrency, and full class demo remain pending, regardless of CI success.

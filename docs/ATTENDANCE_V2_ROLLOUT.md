@@ -37,3 +37,8 @@ The migration is additive except that it **removes the old direct attendance INS
 - `client` commit SHA, browser and device, HTTPS origin, RLS verification.
 - Valid/expired QR, allowed/denied GPS, capacity 1 with two distinct users, cancellation, correction, audit and export.
 - Remaining limitations: GPS spoofing, indoor accuracy, one-class lecturer visibility, AI endpoint authentication, multimedia licensing/cost and public deployment scope.
+
+## CI verification (2026-11-29)
+The GitHub Actions `attendance-db` job bootstraps an isolated PostgreSQL 16 instance, creates a **minimal mock Supabase** schema, applies `db/attendance_v2.sql` and executes `db/attendance_v2_acceptance.sql`. The commit's workflow completed successfully (15 SQL/RLS scenarios; overall React, Python and Java CI also succeeded). **This is not evidence the migration has been run against the user's actual Supabase project.** The database features must still be verified using real authenticated Supabase accounts and a physical HTTPS phone.
+
+For the HTTPS hosted student interface, see [HOSTED_WEB_DEMO.md](HOSTED_WEB_DEMO.md). The public build intentionally hides AI widgets that rely on localhost Python and therefore cannot function from another device.

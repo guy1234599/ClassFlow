@@ -159,3 +159,7 @@ The [full target architecture](docs/IDEAL_SYSTEM_DESIGN.md), [one-class implemen
 - [QR/GPS Supabase migration and safe rollout instructions](docs/ATTENDANCE_V2_ROLLOUT.md)
 
 **Implementation status:** The React code now has lecturer session creation, tabs, photo-confirmed capacity, expiring QR rendering, GPS check-in, corrections, audit, named CSV and student name editing. Build/CI passed on candidate branch. **Migration SQL is not automatically applied and the new workflow is not certified live until Supabase and physical HTTPS phone acceptance tests pass**. The legacy direct attendance INSERT path must be disabled by the migration before trusting QR/GPS policy.
+
+
+### HTTPS student web demo (QR + GPS)
+Use [HOSTED_WEB_DEMO.md](docs/HOSTED_WEB_DEMO.md) for a tested-architecture static HTTPS frontend deployment procedure (Vite → Vercel or similar) and local lecturer YOLO/Gemini demo integration. `client/vercel.json` and `client/.env.example` provide safe configuration templates. They do not imply an actual deployed site or Supabase migration. The QR/GPS database migration and its 15 SQL test cases passed isolated PostgreSQL 16 CI; real Supabase and phone acceptance are still required.
