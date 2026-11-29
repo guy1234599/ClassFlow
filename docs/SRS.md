@@ -54,3 +54,24 @@ ClassFlow is a lightweight responsive classroom web app for lecturer and student
 
 ## Status
 This is a **target specification**. In the GitHub main branch, only Supabase login, role/session read and Realtime session updates were directly inspected. Database migration and feature UI are proposed in this PR and require test-project deployment and actual acceptance tests before claiming implementation.
+
+## SRS v2 amendments — attendance policy and mobile KISS (2026-11-29)
+
+| ID | Priority | Requirement |
+|---|---|---|
+| FR-19 | P0 | Lecturer confirms photo/manual count and saves authoritative session capacity |
+| FR-20 | P0 | Lecturer changes capacity with reason; decreasing below active count never deletes rows |
+| FR-21 | P0 | Lecturer can rotate expiring, unpredictable QR invitation |
+| FR-22 | P0 | QR link retains intended session across authentication and rejects invalid/expired code |
+| FR-23 | P0 | Explicit GPS consent, HTTPS phone context, server-side radius and reported-accuracy checks |
+| FR-24 | P0 | Atomic single check-in per student/session cannot exceed confirmed cap under concurrency |
+| FR-25 | P0 | Student cancels own open-session attendance or requests a correction; lecturer correction audited |
+| FR-26 | P0 | Lecturer named CSV/report includes capacity, registered/remaining and manual method; student cannot read peers |
+| FR-27 | P1 | Lecturer creates a class session from the interface without SQL Editor |
+| FR-28 | P1 | Denied/inaccurate GPS provides visible lecturer fallback, not silent bypass |
+| FR-29 | P0 | Public AI services verify backend authorization; local unauthenticated demo API is never published |
+| FR-30 | P0 | HTTPS mobile student app and lecturer app see one shared authenticated Supabase state |
+| FR-31 | P1 | Student profile name editable by self; role and others' names not editable |
+| FR-32 | P1 | Public static UI hides ML controls when no protected AI backend exists |
+
+**New acceptance targets:** approved count persists after refresh, token expires, last seat never oversubscribes, cancellation frees a seat, correction is audited, named CSV opens safely, phone GPS works on HTTPS, and public build has no broken local API buttons. Default 200m distance and 200m device accuracy are project decisions, not instructor-mandated thresholds. The new acceptance IDs and privacy implications are documented in [IDEAL_SYSTEM_DESIGN.md](IDEAL_SYSTEM_DESIGN.md) and [ATTENDANCE_V2_ROLLOUT.md](ATTENDANCE_V2_ROLLOUT.md).

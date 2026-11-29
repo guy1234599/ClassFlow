@@ -47,3 +47,19 @@ Model is a replaceable adapter; summaries/reviews are advisory. No raw student r
 
 ## Proposed classes
 Profile, ClassSession, AttendanceRecord, Feedback, Poll, PollOption, PollVote; interfaces SessionRepository, AttendanceRepository, PollRepository, HeadcountAdapter, TranscriptAdapter, HomeworkReviewAdapter. Prefer composition and dependency inversion rather than inheritance.
+
+## Architecture v2 — production and demo boundaries (2026-11-29)
+
+The earlier layer diagram defines logical responsibilities only. The **current authoritative deployment design** is [IDEAL_SYSTEM_DESIGN.md](IDEAL_SYSTEM_DESIGN.md), the concrete prototype data/API contract is [PROTOTYPE_IMPLEMENTATION_DESIGN.md](PROTOTYPE_IMPLEMENTATION_DESIGN.md), and the accepted deployment decision is [DEPLOYMENT_ADR.md](DEPLOYMENT_ADR.md). See also the [screen design](SCREEN_FLOWS.md).
+
+```mermaid
+flowchart TB
+  Student[Student phone · HTTPS] --> UI[React Web App]
+  Lecturer[Lecturer browser] --> UI
+  UI -->|Supabase Auth and locked QR/GPS RPC| DB[(Postgres + RLS)]
+  UI -->|Protected API in target deployment| AP[Authenticated ML backend]
+  AP --> YOLO[YOLO head detector]
+  AP --> Gemini[Gemini video / homework]
+```
+
+**Why the local demo is acceptable:** a replaceable client-server architecture has been designed; local Vite/FastAPI are a deployment choice for experiments, not an architectural requirement. Production must secure the AI endpoints and add course-specific ownership. QR/GPS registration uses an atomic Postgres function, not the local Python server. The target requires HTTPS for GPS and treats user-reported locations as approximate, potentially spoofed data.

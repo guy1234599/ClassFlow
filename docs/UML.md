@@ -116,3 +116,82 @@ Lecturer-->>Student: Verified feedback only
 ```
 
 **Testability:** isolate domain rules behind repository interfaces, test with fakes and separately test database RLS/unique constraints.
+
+## V2 attendance UML extensions — design-level, including mapped implementation
+
+```mermaid
+classDiagram
+  class AttendanceGate {
+    +UUID sessionId
+    +int confirmedCount
+    +int rawDetectedCount
+    +double latitude
+    +double longitude
+    +int radiusM
+    +int maxAccuracyM
+    +UUID qrToken
+    +Date qrExpiresAt
+  }
+  class CorrectionRequest {
+    +UUID studentId
+    +UUID sessionId
+    +bool desiredPresent
+    +string status
+    +string reason
+  }
+  class AuditEvent {
+    +UUID actorId
+    +UUID studentId
+    +string action
+    +string reason
+    +Date at
+  }
+  class AttendanceGateService {
+    +setGate()
+    +rotateQr()
+    +checkInQr()
+    +cancelMyCheckIn()
+    +lecturerCorrect()
+    +resolveCorrection()
+  }
+  ClassSession "1" -- "0..1" AttendanceGate
+  ClassSession "1" -- "*" CorrectionRequest
+  ClassSession "1" -- "*" AuditEvent
+  AttendanceGateService --> AttendanceGate
+  AttendanceGateService --> AttendanceRecord
+  AttendanceGateService --> AuditEvent
+```
+
+```mermaid
+sequenceDiagram
+ actor Lecturer
+ actor Student
+ participant Web as React mobile/desktop HTTPS
+ participant DB as Postgres Supabase RPC
+ participant ML as YOLO worker/local demo
+ Lecturer->>Web: Upload class photo
+ Web->>ML: Estimate heads
+ ML-->>Web: Raw count + boxes
+ Lecturer->>Web: Approve count and venue with reason
+ Web->>DB: setAttendanceGate(session, approved, GPS, reason)
+ DB-->>Web: Persist cap
+ Lecturer->>DB: rotateQr(session)
+ DB-->>Web: Token + expiry
+ Lecturer->>Student: Display QR
+ Student->>Web: Scan QR (camera opens URL)
+ Web->>DB: resolveJoinSession(token)
+ DB-->>Web: Session ID
+ Web->>Student: Request GPS permission
+ Student->>Web: Consent, lat/lng/accuracy
+ Web->>DB: checkInQr(token,lat,lng,accuracy)
+ Note over DB: Lock session then gate, verify Auth, TTL, GPS, capacity, unique
+ alt Valid and below cap
+   DB-->>Web: registered and remaining
+ else Invalid, full or duplicate
+   DB-->>Web: typed failure; no new row
+ end
+ Student->>DB: Cancel or submit correction request
+ Lecturer->>DB: Approve/deny with reason; append audit
+```
+
+**Mapping:** The class diagram represents logical responsibility; the consistency-critical service is implemented in SQL RPCs in the demo, not by a Java or TypeScript class. The full multi-course production deployment is described in the ideal design, whereas the Ex2 implementation deliberately reuses one-class policy roles.

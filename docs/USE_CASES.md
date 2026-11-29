@@ -26,3 +26,13 @@ Authorized recording/transcript → validate format → transcription with times
 Approved submission + rubric → adapter extracts code/text evidence → LLM drafts rubric-aligned feedback → human verifies → optional anonymized cross-submission patterns. Never expose a student's full private solution to peers. **Tests:** HWK-01..06.
 
 **Core user journey:** Lecturer opens session → student mobile check-in → lecturer report & CSV → student feedback → instant poll & results. Photo and remaining AI features can be demonstrated as **clearly labeled** offline experiments/design if not integrated.
+
+## New user stories v2 — QR/GPS / capacity / corrections
+
+- **UC-09 Lecturer approves headcount:** YOLO count 35, lecturer adjusts to 38 and saves it with geofence and reason. Database cap becomes 38, surviving page refresh. If the cap falls below existing registrations, nothing is erased and the lecturer sees an over-cap warning.
+- **UC-10 Student scans QR:** A short-lived link opens an authenticated HTTPS mobile page; the student authorizes location and the server verifies token, location accuracy, radius, open session, capacity, and nonduplicate identity in one transaction. Failure responses are explicit; lecturer correction is the accessible fallback.
+- **UC-11 Corrections:** Student can cancel own open-session registration or submit a reasoned request. Only lecturer can approve, reject or manually add/remove a registered student with audit history; cap is never silently exceeded.
+- **UC-12 Attendance spreadsheet:** Lecturer exports a named roster with timestamps and method; raw YOLO count, confirmed cap and authenticated registrations are separately identified.
+- **UC-13 Create class session:** Lecturer creates a session in UI, opens it, confirms gate, rotates QR and closes class. Student cannot change session status.
+
+See [SCREEN_FLOWS.md](SCREEN_FLOWS.md) for responsive screen-by-screen detail and [IDEAL_SYSTEM_DESIGN.md](IDEAL_SYSTEM_DESIGN.md) for the exact service contract and exceptional flows.

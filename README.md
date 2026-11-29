@@ -82,7 +82,7 @@ The intended architecture has four conceptual parts:
 - **Domain model:** students, sessions, attendance records, polls, votes, and feedback.
 - **Infrastructure:** data persistence, CSV export, image analysis, and optional AI adapters.
 
-Technology choices, database, deployment method, and authentication approach are **pending evaluation** in the technical tools report.
+React/Vite, Supabase Auth/PostgreSQL/RLS, local FastAPI/YOLO and Gemini adapters have been selected and tested at prototype level. [DEPLOYMENT_ADR.md](docs/DEPLOYMENT_ADR.md) defines the intended HTTPS web deployment and explicitly separates it from the current local ML demo.
 
 ## 9. Verification Approach
 
@@ -124,7 +124,7 @@ The assignment calls for:
 **Completed:** initial problem definition, goals, proposed scope, and requirements mapping.  
 **Next:** evaluate candidate web-development and people-counting tools, document the SoW/SRS, and build the smallest end-to-end prototype.
 
-**Open design decisions:** technology stack, deployment strategy, student identification/authorization, data persistence, and the actual demo coverage of AI functionality.
+**Updated v2:** key architectural decisions are documented in `docs/IDEAL_SYSTEM_DESIGN.md`, `docs/PROTOTYPE_IMPLEMENTATION_DESIGN.md` and `docs/DEPLOYMENT_ADR.md`. QR/GPS implementation acceptance, hosted HTTPS browser test, named roster and final presentation are still pending.
 
 ---
 
@@ -148,3 +148,14 @@ Two **authorized or synthetic** single-file source submissions can be compared a
 
 ## Attendance v2: QR, location and lecturer-confirmed quota
 The [full target architecture](docs/IDEAL_SYSTEM_DESIGN.md), [one-class implementation blueprint](docs/PROTOTYPE_IMPLEMENTATION_DESIGN.md), and [cloud/demo ADR](docs/DEPLOYMENT_ADR.md) define the system's design; the new code is a candidate until applied/tested in the actual Supabase project. New SQL migration: `db/attendance_v2.sql` (test project only). It revokes the old direct insert permissions and introduces authenticated locked RPCs for QR+GPS, approved cap, cancellation and audited corrections. **Do not deploy the unauthenticated local Python API publicly.** GPS needs a secure HTTPS student frontend; use `VITE_CLASSFLOW_PUBLIC_ORIGIN` for a real HTTPS join link. New QR renderer is vendored MIT-licensed qrcodejs, so the web build needs no additional npm dependencies.
+
+
+## Finalized v2 architecture and rollout references
+
+- [Ideal end-to-end system specification](docs/IDEAL_SYSTEM_DESIGN.md)
+- [Concrete Ex2 implementation plan](docs/PROTOTYPE_IMPLEMENTATION_DESIGN.md)
+- [All lecturer/student interface flows](docs/SCREEN_FLOWS.md)
+- [Target versus demo deployment ADR](docs/DEPLOYMENT_ADR.md)
+- [QR/GPS Supabase migration and safe rollout instructions](docs/ATTENDANCE_V2_ROLLOUT.md)
+
+**Implementation status:** The React code now has lecturer session creation, tabs, photo-confirmed capacity, expiring QR rendering, GPS check-in, corrections, audit, named CSV and student name editing. Build/CI passed on candidate branch. **Migration SQL is not automatically applied and the new workflow is not certified live until Supabase and physical HTTPS phone acceptance tests pass**. The legacy direct attendance INSERT path must be disabled by the migration before trusting QR/GPS policy.

@@ -30,3 +30,14 @@ The student exercised the homework-comparison UI with two synthetic Java source 
 
 ### Database acceptance evidence (2026-11-28)
 Item 9 (testing strategy) now has a reproducible, executed RLS/constraints SQL suite: `db/classflow_rls_acceptance.sql`; the student's result log in `docs/RLS_ACCEPTANCE.md` reports 18/18 PASS. Class-specific signed-identity, phone and concurrency scenarios are still not verified.
+
+
+## V2 mapping of newly requested QR/GPS requirements
+
+| Requirement group | Full target spec | Demo implementation spec | Pending tests |
+|---|---|---|---|
+| FR-19..24: QR+GPS+capacity | [Ideal §§3–5](IDEAL_SYSTEM_DESIGN.md) | [Prototype §§2–5](PROTOTYPE_IMPLEMENTATION_DESIGN.md) | QR-01..09 |
+| FR-25..26: manual correction and roster | [Ideal §§3–4](IDEAL_SYSTEM_DESIGN.md) | [Screen design](SCREEN_FLOWS.md) | QR-10..15 |
+| FR-27..32: session creation, hosting, trust | [Deployment ADR](DEPLOYMENT_ADR.md) | [Rollout notes](ATTENDANCE_V2_ROLLOUT.md) | QR-14,QR-16 |
+
+The change from browser direct INSERT to database locked RPC requires **new SQL and signed-user acceptance evidence**, not just the previously successful RLS batch.

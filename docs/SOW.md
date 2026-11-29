@@ -137,3 +137,12 @@ Any scope change should record: requirement affected; rationale; impact on desig
 - Final live-demo coverage and fallback behavior.
 
 **Next activity:** technical-tool evaluation and a small runnable feasibility test, followed by a more precise SRS and UML design.
+
+
+## V2 design baseline and closed deployment decision — 2026-11-29
+
+The initial version 0.1 planning statements above describe the **first iteration**; they are superseded for QR/GPS/capacity by [IDEAL_SYSTEM_DESIGN.md](IDEAL_SYSTEM_DESIGN.md), [PROTOTYPE_IMPLEMENTATION_DESIGN.md](PROTOTYPE_IMPLEMENTATION_DESIGN.md), [SCREEN_FLOWS.md](SCREEN_FLOWS.md) and [DEPLOYMENT_ADR.md](DEPLOYMENT_ADR.md).
+
+**Additional WP-10:** implement QR-based attendance with explicit GPS permission, lecturer-confirmed YOLO/manual cap, atomic final-seat enforcement, student cancellation/correction requests, lecturer manual corrections and history, readable attendance report. Target: HTTPS student web and protected service API; demo: one-class Supabase + laptop ML. A signed-in phone E2E check and new SQL acceptance tests are required; **the prepared SQL migration is not evidence that these behaviors have been deployed**.
+
+Other scope decisions: no production-wide enrollment/SSO/face recognition, no automatic grading, no public unauthenticated AI service. The student-facing Web remains available without an installed native app; streaming/hosting can be selected independently of React.

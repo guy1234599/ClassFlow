@@ -41,3 +41,27 @@
 ## Executed SQL acceptance batch — 2026-11-28
 
 The student executed `db/classflow_rls_acceptance.sql` in Supabase SQL Editor and supplied the complete result table: **18 PASS, 0 FAIL, 0 INCONCLUSIVE**. Detailed scenario mapping and limits are recorded in [`RLS_ACCEPTANCE.md`](RLS_ACCEPTANCE.md). These results cover RLS and database constraints under a simulated authenticated student; do not infer completion of the remaining UI, concurrency and production-authorization tests.
+
+
+## V2 acceptance gates (PLANNED until real run log exists)
+
+| Test | Expected behavior |
+|---|---|
+| QR-01 | Correct QR + good GPS + room left: 1 check-in |
+| QR-02 | Expired/revoked QR rejected |
+| QR-03 | Denied or inaccurate GPS rejected with lecturer fallback |
+| QR-04 | Outside geofence rejected |
+| QR-05 | 2 simultaneous check-ins for 1 seat: <=1 accepted |
+| QR-06 | Repeated check-in idempotent |
+| QR-07 | Legacy direct authenticated INSERT rejected |
+| QR-08 | Cap shrunk below registered count retains rows and reports over-cap |
+| QR-09 | Increased cap permits next student |
+| QR-10 | Student own cancellation succeeds; cannot cancel peer |
+| QR-11 | Lecturer manual correction checks cap, requires reason and audits |
+| QR-12 | Student correction request / lecturer approval recorded |
+| QR-13 | Confirmed YOLO result, not raw prediction, sets cap |
+| QR-14 | Real Android HTTPS GPS grant/deny and QR scan tested |
+| QR-15 | Named CSV includes rows and neutralizes formula prefixes |
+| QR-16 | Public site does not expose unauthenticated local AI services |
+
+**Important:** Previous 18/18 RLS test verified the **legacy** direct-insert model. New SQL explicitly removes that permission; re-running the old suite unchanged will produce an intentionally different result. New DB tests must be logged separately. React CI success is not evidence of Supabase migrations or Android GPS success.

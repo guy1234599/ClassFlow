@@ -136,7 +136,7 @@ BEGIN
  IF v_actor IS NULL OR NOT EXISTS(SELECT 1 FROM public.profiles WHERE id=v_actor AND role='lecturer') THEN
    RAISE EXCEPTION 'Only a lecturer may rotate QR' USING ERRCODE='42501'; END IF;
  IF p_minutes IS NULL OR p_minutes NOT BETWEEN 1 AND 60 THEN RAISE EXCEPTION 'QR lifetime must be 1–60 minutes' USING ERRCODE='22023'; END IF;
- SELECT status INTO v_status FROM public.class_sessions WHERE id=p_session_id;
+ SELECT status INTO v_status FROM public.class_sessions WHERE id=p_session_id FOR UPDATE;
  SELECT * INTO v_gate FROM public.attendance_gates WHERE session_id=p_session_id FOR UPDATE;
  IF NOT FOUND OR v_status <> 'open' OR v_gate.latitude IS NULL OR v_gate.longitude IS NULL THEN
    RAISE EXCEPTION 'Open session and approved GPS/count required' USING ERRCODE='22023'; END IF;
@@ -182,11 +182,14 @@ DECLARE v_actor uuid := auth.uid();v_gate public.attendance_gates%ROWTYPE;v_stat
 BEGIN
  IF v_actor IS NULL OR NOT EXISTS(SELECT 1 FROM public.profiles WHERE id=v_actor AND role='student') THEN
    RAISE EXCEPTION 'Student login required' USING ERRCODE='42501'; END IF;
- SELECT * INTO v_gate FROM public.attendance_gates WHERE qr_token=p_token FOR UPDATE;
- IF NOT FOUND OR v_gate.qr_expires_at IS NULL OR v_gate.qr_expires_at<=now() THEN
+ -- Lock session first, then gate; same order as save_gate. Ensures close/check-in
+ -- and final-seat concurrency are serialized, without deadlocks against cap updates.
+ SELECT g.session_id INTO v_session_id FROM public.attendance_gates g WHERE g.qr_token=p_token;
+ IF v_session_id IS NULL THEN RETURN jsonb_build_object('status','expired_or_invalid'); END IF;
+ SELECT status INTO v_status FROM public.class_sessions WHERE id=v_session_id FOR UPDATE;
+ SELECT * INTO v_gate FROM public.attendance_gates WHERE session_id=v_session_id FOR UPDATE;
+ IF NOT FOUND OR v_gate.qr_token<>p_token OR v_gate.qr_expires_at IS NULL OR v_gate.qr_expires_at<=now() THEN
    RETURN jsonb_build_object('status','expired_or_invalid'); END IF;
- v_session_id:=v_gate.session_id;
- SELECT status INTO v_status FROM public.class_sessions WHERE id=v_session_id;
  IF v_status <> 'open' THEN RETURN jsonb_build_object('status','closed'); END IF;
  SELECT EXISTS(SELECT 1 FROM public.attendance_records WHERE session_id=v_session_id AND student_id=v_actor) INTO v_existing;
  IF v_existing THEN RETURN jsonb_build_object('status','already_registered'); END IF;
@@ -217,9 +220,9 @@ BEGIN
  IF v_actor IS NULL OR NOT EXISTS(SELECT 1 FROM public.profiles WHERE id=v_actor AND role='student') THEN
    RAISE EXCEPTION 'Student required' USING ERRCODE='42501';END IF;
  IF char_length(btrim(coalesce(p_reason,''))) NOT BETWEEN 3 AND 500 THEN RAISE EXCEPTION 'Reason is required' USING ERRCODE='22023';END IF;
+ SELECT status INTO v_status FROM public.class_sessions WHERE id=p_session_id FOR UPDATE;
  PERFORM 1 FROM public.attendance_gates WHERE session_id=p_session_id FOR UPDATE;
  IF NOT FOUND THEN RETURN jsonb_build_object('status','gate_not_configured');END IF;
- SELECT status INTO v_status FROM public.class_sessions WHERE id=p_session_id;
  IF v_status <> 'open' THEN RETURN jsonb_build_object('status','closed');END IF;
  DELETE FROM public.attendance_records WHERE session_id=p_session_id AND student_id=v_actor;
  GET DIAGNOSTICS v_count=ROW_COUNT;
@@ -239,6 +242,7 @@ BEGIN
    RAISE EXCEPTION 'Present state and reason required' USING ERRCODE='22023';END IF;
  IF NOT EXISTS(SELECT 1 FROM public.profiles WHERE id=p_student_id AND role='student') THEN
    RAISE EXCEPTION 'Target must be an enrolled student in production' USING ERRCODE='22023';END IF;
+ PERFORM 1 FROM public.class_sessions WHERE id=p_session_id FOR UPDATE;
  SELECT * INTO v_gate FROM public.attendance_gates WHERE session_id=p_session_id FOR UPDATE;
  IF NOT FOUND THEN RETURN jsonb_build_object('status','gate_not_configured');END IF;
  SELECT EXISTS(SELECT 1 FROM public.attendance_records WHERE session_id=p_session_id AND student_id=p_student_id) INTO v_exists;
