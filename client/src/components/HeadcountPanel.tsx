@@ -33,7 +33,7 @@ function csvCell(value: string | number): string {
   return '"' + safe.replace(/"/g, '""') + '"';
 }
 
-export default function HeadcountPanel({ sessionId }: { sessionId: string }) {
+export default function HeadcountPanel({ sessionId, onCountConfirmed }: { sessionId: string; onCountConfirmed?: (raw: number, approved: number) => void }) {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState('');
   const [threshold, setThreshold] = useState(0.25);
@@ -170,6 +170,10 @@ export default function HeadcountPanel({ sessionId }: { sessionId: string }) {
           <p>Final count: <strong>{finalCount}</strong> ({finalCount - result.estimated_count >= 0 ? '+' : ''}{finalCount - result.estimated_count} correction)</p>}
         <button type="button" style={button} disabled={finalCount === null}
           onClick={exportCsv}>Download headcount CSV</button>
+        {onCountConfirmed && <button type="button" style={button} disabled={finalCount === null}
+          onClick={() => { if (finalCount !== null) onCountConfirmed(result.estimated_count, finalCount); }}>
+          Use this confirmed count for QR attendance
+        </button>}
         <p><small>CSV is downloaded locally; the correction is not yet saved to Supabase. Named attendance remains a separate check-in feature.</small></p>
       </div>}
     </section>

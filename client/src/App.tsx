@@ -6,6 +6,8 @@ import ClassroomWorkflows from './components/ClassroomWorkflows';
 import HeadcountPanel from './components/HeadcountPanel';
 import GeminiLecturePanel from './components/GeminiLecturePanel';
 import GeminiHomeworkPanel from './components/GeminiHomeworkPanel';
+import AttendanceControlPanel from './components/AttendanceControlPanel';
+import type { ApprovedHeadcount } from './components/AttendanceControlPanel';
 
 type ClassSession = {
   id: string;
@@ -23,6 +25,9 @@ function App() {
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(true);
+  const [approvedHeadcount, setApprovedHeadcount] = useState<ApprovedHeadcount | null>(null);
+  const [joinSessionId, setJoinSessionId] = useState<string | null>(null);
+  const joinToken = new URLSearchParams(window.location.search).get('join');
 
   useEffect(() => {
     async function restoreSession() {
@@ -64,6 +69,25 @@ function App() {
     return () => { void supabase.removeChannel(channel); };
   }, [session]);
 
+  useEffect(() => {
+    if (!session || role !== 'student' || !joinToken) return;
+    let active = true;
+    void supabase.rpc('classflow_get_join_session', { p_token: joinToken })
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) { setMessage('QR invitation error: ' + error.message); return; }
+        const response = data as { status?: string; session_id?: string } | null;
+        if (response?.status === 'ok' && response.session_id) {
+          setSelectedSessionId(response.session_id);
+          setJoinSessionId(response.session_id);
+          setMessage('QR invitation verified. Request location check-in below.');
+        } else {
+          setMessage('QR invitation expired or invalid. Ask the lecturer to generate a new one.');
+        }
+      });
+    return () => { active = false; };
+  }, [session, role, joinToken]);
+
   async function handleLogin(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true);
@@ -89,6 +113,7 @@ function App() {
       setRole('');
       setSessions([]);
       setSelectedSessionId(null);
+      setJoinSessionId(null);
       setPassword('');
       setMessage('Signed out successfully');
     }
@@ -137,16 +162,26 @@ function App() {
             <ClassroomWorkflows key={selectedSessionId}
               sessionId={selectedSessionId}
               role={role}
-              userId={session.user.id}/>
+              userId={session.user.id}
+              joinToken={selectedSessionId === joinSessionId ? joinToken : null}/>
           )}
-          {selectedSessionId && role === 'lecturer' && (
+          {(import.meta.env.DEV || import.meta.env.VITE_CLASSFLOW_ENABLE_LOCAL_AI === 'true') && selectedSessionId && role === 'lecturer' && (
             <HeadcountPanel key={'headcount-' + selectedSessionId}
-              sessionId={selectedSessionId}/>
+              sessionId={selectedSessionId}
+              onCountConfirmed={(raw, confirmed) => setApprovedHeadcount(prev => ({
+                raw, confirmed, updateId: (prev?.updateId ?? 0) + 1,
+              }))}/>
           )}
           {selectedSessionId && role === 'lecturer' && (
+            <AttendanceControlPanel key={'gate-' + selectedSessionId}
+              sessionId={selectedSessionId}
+              status={sessions.find(s => s.id === selectedSessionId)?.status ?? 'unknown'}
+              headcount={approvedHeadcount}/>
+          )}
+          {(import.meta.env.DEV || import.meta.env.VITE_CLASSFLOW_ENABLE_LOCAL_AI === 'true') && selectedSessionId && role === 'lecturer' && (
             <GeminiLecturePanel key={'lecture-' + selectedSessionId}/>
           )}
-          {selectedSessionId && role === 'lecturer' && (
+          {(import.meta.env.DEV || import.meta.env.VITE_CLASSFLOW_ENABLE_LOCAL_AI === 'true') && selectedSessionId && role === 'lecturer' && (
             <GeminiHomeworkPanel key={'homework-' + selectedSessionId}/>
           )}
           {!sessions.length && <p>No class sessions yet.</p>}

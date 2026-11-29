@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { supabase } from '../lib/supabase';
-import { downloadAttendanceCsv } from '../utils/csv';
+import StudentAttendancePanel from './StudentAttendancePanel';
 
 // This is a candidate for a single-class demo. DB migration required first.
 type Role = 'lecturer' | 'student';
@@ -26,9 +26,9 @@ const actions: CSSProperties = {
 };
 const btn: CSSProperties = { minHeight: 44 };
 
-type Props = { sessionId: string; role: Role; userId: string };
+type Props = { sessionId: string; role: Role; userId: string; joinToken?: string | null };
 
-export default function ClassroomWorkflows({ sessionId, role, userId }: Props) {
+export default function ClassroomWorkflows({ sessionId, role, userId, joinToken }: Props) {
   const [details, setDetails] = useState<ClassSession | null>(null);
   const [attendance, setAttendance] = useState<Attendance[]>([]);
   const [feedback, setFeedback] = useState<Feedback[]>([]);
@@ -130,18 +130,6 @@ export default function ClassroomWorkflows({ sessionId, role, userId }: Props) {
     });
   }
 
-  function checkIn() {
-    if (role !== 'student' || details?.status !== 'open') return;
-    void action(async () => {
-      const { error: e } = await supabase.from('attendance_records').insert({
-        session_id: sessionId, student_id: userId, method: 'web',
-      });
-      if (e?.code === '23505') return 'Already checked in. No second record was added.';
-      if (e) throw e;
-      return 'Attendance registered.';
-    });
-  }
-
   function sendFeedback() {
     const content = feedbackDraft.trim();
     if (role !== 'student' || details?.status !== 'open') return;
@@ -216,7 +204,6 @@ export default function ClassroomWorkflows({ sessionId, role, userId }: Props) {
     });
   }
 
-  const checkedIn = attendance.some(x => x.student_id === userId);
   const poll = polls.find(x => x.status === 'open');
   const voted = Boolean(poll && votes.some(x =>
     x.poll_id === poll.id && x.student_id === userId));
@@ -243,24 +230,18 @@ export default function ClassroomWorkflows({ sessionId, role, userId }: Props) {
         </div>}
       </section>
 
-      <section style={panel} aria-label="Attendance">
-        <h3>Attendance</h3>
-        {role === 'student' ? <>
-          <p>{checkedIn ? 'You are checked in.' : 'Check in for this session.'}</p>
-          <button type="button" style={btn}
-            disabled={busy || checkedIn || details?.status !== 'open'}
-            onClick={checkIn}>{checkedIn ? 'Checked in' : 'Check in'}</button>
-        </> : <>
-          <p><strong>{attendance.length}</strong> authenticated check-ins</p>
-          <button type="button" style={btn} onClick={() =>
-            downloadAttendanceCsv(attendance.map(row => ({
-              studentId: row.student_id, checkedInAt: row.checked_in_at,
-              method: row.method,
-            })), 'attendance-' + sessionId.slice(0, 8) + '.csv')
-          }>Export CSV</button>
-          <p><small>Exports Auth IDs, not student names. Authorized roster mapping is not yet implemented. Photo headcount is a separate estimate.</small></p>
-        </>}
-      </section>
+      {role === 'student' ? (
+        <StudentAttendancePanel sessionId={sessionId}
+          joinToken={joinToken} sessionStatus={details?.status ?? 'unknown'}
+          userId={userId} onUpdated={() => { void refresh(); }}/>
+      ) : (
+        <section style={panel} aria-label="Attendance">
+          <h3>Attendance</h3>
+          <p><strong>{attendance.length}</strong> authenticated check-ins.</p>
+          <p>Use the lecturer attendance gate below to approve the YOLO count,
+          issue QR invitations, manage corrections and export a named CSV.</p>
+        </section>
+      )}
 
       <section style={panel} aria-label="Feedback">
         <h3>Student feedback</h3>

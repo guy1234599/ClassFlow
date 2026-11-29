@@ -144,3 +144,7 @@ A lecturer can upload a permitted MP4 (up to 25 MB) to request an **unverified**
 ## Gemini homework review prototype
 
 Two **authorized or synthetic** single-file source submissions can be compared against a lecturer-supplied rubric via a local-only Python endpoint and the Gemini API. The result is an **unverified draft**, not grading, plagiarism detection, code compilation or a comparison of real student work. See [`docs/GEMINI_HOMEWORK_DEMO.md`](docs/GEMINI_HOMEWORK_DEMO.md). No data is persisted or committed.
+
+
+## Attendance v2: QR, location and lecturer-confirmed quota
+The [full target architecture](docs/IDEAL_SYSTEM_DESIGN.md), [one-class implementation blueprint](docs/PROTOTYPE_IMPLEMENTATION_DESIGN.md), and [cloud/demo ADR](docs/DEPLOYMENT_ADR.md) define the system's design; the new code is a candidate until applied/tested in the actual Supabase project. New SQL migration: `db/attendance_v2.sql` (test project only). It revokes the old direct insert permissions and introduces authenticated locked RPCs for QR+GPS, approved cap, cancellation and audited corrections. **Do not deploy the unauthenticated local Python API publicly.** GPS needs a secure HTTPS student frontend; use `VITE_CLASSFLOW_PUBLIC_ORIGIN` for a real HTTPS join link. New QR renderer is vendored MIT-licensed qrcodejs, so the web build needs no additional npm dependencies.
