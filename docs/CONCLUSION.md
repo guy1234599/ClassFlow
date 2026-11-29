@@ -23,3 +23,7 @@ A user-provided draft compared two synthetic Java attendance registries. Indepen
 
 ### Database acceptance milestone (2026-11-28)
 The student ran the consolidated Supabase RLS/constraint test suite and reported **18/18 PASS**. This supports prototype-level integrity and privacy for the covered SQL scenarios. It is not equivalent to external security certification or authenticated end-to-end testing. Full attendance CSV (named roster), phone UX and classroom demonstration remain pending.
+
+
+### QR/GPS design and isolated CI (2026-11-29)
+Final target and demo specifications now define short-lived QR, consented GPS, lecturer-confirmed YOLO/manual cap, transactional database quota, named reports and auditable corrections. Vite/React passed CI, and PostgreSQL 16 isolated CI successfully executed the v2 migration and all 15 simulated SQL acceptance scenarios. Live Supabase v2 deployment, 2-student concurrency, and Android HTTPS verification remain untested. The local Python ML API must not be publicly exposed before backend authentication; production architecture is separate from the local demo. The conclusion remains preliminary pending the final in-class demo and submission.

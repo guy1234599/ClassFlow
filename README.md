@@ -2,7 +2,7 @@
 
 **Course:** Introduction to Software Engineering (OOP / OOD)  
 **Assignment:** Ex2 — Vibe Coding & Deep Designing  
-**Project status:** Design-first local prototype: attendance, feedback, polls, and YOLO demonstrated; Gemini lecture summary is a candidate pending real provider test.
+**Project status:** Full v2 target design and demo interface specified; local YOLO/Gemini and attendance proofs completed. QR/GPS feature branch code and PostgreSQL CI passed; actual Supabase migration and Android HTTPS acceptance pending.
 
 ## 1. Problem Statement
 
@@ -121,8 +121,8 @@ The assignment calls for:
 
 ## 12. Current Status and Open Decisions
 
-**Completed:** initial problem definition, goals, proposed scope, and requirements mapping.  
-**Next:** evaluate candidate web-development and people-counting tools, document the SoW/SRS, and build the smallest end-to-end prototype.
+**Completed:** target architecture and full UI flows, React candidate, bounded real YOLO/Gemini experiments, 18/18 legacy RLS checks, isolated PostgreSQL 15/15 QR/GPS CI.  
+**Next:** actual Supabase v2 migration, named-CSV and QR/GPS physical phone tests, ten-minute rehearsal, and instructor form.
 
 **Updated v2:** key architectural decisions are documented in `docs/IDEAL_SYSTEM_DESIGN.md`, `docs/PROTOTYPE_IMPLEMENTATION_DESIGN.md` and `docs/DEPLOYMENT_ADR.md`. QR/GPS implementation acceptance, hosted HTTPS browser test, named roster and final presentation are still pending.
 

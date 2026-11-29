@@ -1,5 +1,5 @@
 # ClassFlow — Software Requirements Specification (SRS)
-**Ex2 · Version 1.0 · 2026-11-23 · DESIGN, not proof of implementation**
+**Ex2 · Version 2.0 · 2026-11-29 · design complete, mobile rollout pending**
 
 ## System
 ClassFlow is a lightweight responsive classroom web app for lecturer and student. The assignment is design-first, but requires a runnable 10-minute classroom demonstration. Attendance is highest priority. It also requires student feedback, quick polls, recorded-lecture summaries and LLM-based homework reviews/comparisons.
@@ -53,7 +53,7 @@ ClassFlow is a lightweight responsive classroom web app for lecturer and student
 6. AI summary/homework feedback is a draft pending human review.
 
 ## Status
-This is a **target specification**. In the GitHub main branch, only Supabase login, role/session read and Realtime session updates were directly inspected. Database migration and feature UI are proposed in this PR and require test-project deployment and actual acceptance tests before claiming implementation.
+This is the **target specification**. The existing local React/Supabase prototype supports attendance, feedback, polls, YOLO, and two bounded real Gemini experiments. New QR/GPS-capacity code passed React CI and the database migration passed 15 isolated PostgreSQL 16 acceptance cases, but no one has yet applied the v2 migration to the user's actual Supabase instance or confirmed an HTTPS Android check-in. Production deployment also requires per-course ownership and authenticated public ML APIs.
 
 ## SRS v2 amendments — attendance policy and mobile KISS (2026-11-29)
 

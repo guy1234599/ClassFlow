@@ -1,7 +1,7 @@
 # ClassFlow – Technical Tools Evaluation Report
 
 **Project:** ClassFlow – Web-Based Teaching Tool  
-**Status:** In Progress  
+**Status:** Representative tool trials complete; QR/GPS device validation pending (2026-11-29)  
 **Purpose:** Evaluate and validate technologies for the ClassFlow prototype.
 
 ## 1. Evaluation Objectives
@@ -145,3 +145,6 @@ The session status changed from `open` to `closed` automatically, without a brow
 **Limitations:** The experiment used a single authenticated browser client and a database update performed through the SQL Editor. Multi-user concurrency, high-frequency updates, and classroom-scale performance have not yet been evaluated.
 
 **Conclusion:** Supabase Realtime is suitable for further evaluation as the mechanism for live attendance, feedback, and polling updates in ClassFlow.
+
+## 2026-11-29 — Final tool evidence index
+The early 'Pending' entries above are historical. See `EXPERIMENTS_UPDATE.md` for the independently reviewed CS50 video summary (6/6 checked key facts), synthetic Java homework review (3/3 planted defects identified), and YOLO classroom sample. See `RLS_ACCEPTANCE.md` for **18/18** prior Supabase simulated RLS tests; those apply to the old direct attendance insert scheme. GitHub Actions verified frontend build/lint, mocked Python AI and YOLO APIs, Java fixture tests, and **15/15** QR/GPS acceptance scenarios on **isolated PostgreSQL 16**. This CI test proves SQL migration and simulated behavior on a mock schema, not the actual Supabase target or phone GPS. Real Supabase v2 migration and Android HTTPS E2E remain pending.

@@ -2,8 +2,8 @@
 
 **Course:** Introduction to Software Engineering (OOP / OOD)  
 **Assignment:** Ex2 — Vibe Coding & Deep Designing: Web-based Teaching Tool  
-**Document version:** 0.1 — proposed baseline  
-**Status:** Planning; implementation and test results are not yet verified
+**Document version:** 2.0 — finalized target scope and demo boundaries (2026-11-29)  
+**Status:** Complete target design; v2 code and isolated CI passed. Live Supabase migration and Android HTTPS check remain pending.
 
 ## 1. Purpose and problem
 
@@ -128,7 +128,7 @@ Numeric performance/accuracy thresholds are **not invented** in this document; t
 
 Any scope change should record: requirement affected; rationale; impact on design, tests and demo; and current status. Prefer small, testable commits. A work package is **done** only when its stated evidence exists, documentation reflects reality, and known limitations are recorded.
 
-## 12. Open decisions
+## 12. Open decisions in the initial baseline (resolved in v2 below)
 
 - Technology stack, hosting/local demonstration method, and persistence solution.
 - Participant identification and lecturer access model.
@@ -146,3 +146,7 @@ The initial version 0.1 planning statements above describe the **first iteration
 **Additional WP-10:** implement QR-based attendance with explicit GPS permission, lecturer-confirmed YOLO/manual cap, atomic final-seat enforcement, student cancellation/correction requests, lecturer manual corrections and history, readable attendance report. Target: HTTPS student web and protected service API; demo: one-class Supabase + laptop ML. A signed-in phone E2E check and new SQL acceptance tests are required; **the prepared SQL migration is not evidence that these behaviors have been deployed**.
 
 Other scope decisions: no production-wide enrollment/SSO/face recognition, no automatic grading, no public unauthenticated AI service. The student-facing Web remains available without an installed native app; streaming/hosting can be selected independently of React.
+
+
+### Resolved decisions (v2)
+Selected React/Vite, Supabase Auth/Postgres/RLS, local YOLO and Gemini AI experiments. The ideal HTTPS frontend and protected ML backend are specified in `IDEAL_SYSTEM_DESIGN.md`; the prototype's specific API and user screens are in `PROTOTYPE_IMPLEMENTATION_DESIGN.md` and `SCREEN_FLOWS.md`. Short-lived QR/GPS check-in is subject to lecturer-confirmed photo/manual capacity, transactional quota, corrections and audit. The local server is a demo deployment choice rather than a permanent browser requirement. Remaining tasks are applying SQL to the actual test project, physical mobile acceptance, and the ten-minute presentation, not unresolved system design.
