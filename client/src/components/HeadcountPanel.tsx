@@ -1,4 +1,4 @@
-import { aiFetch } from '../lib/aiApi';
+import { browserHeadcount } from '../lib/browserHeadcount';
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 
@@ -35,6 +35,7 @@ function csvCell(value: string | number): string {
 }
 
 export default function HeadcountPanel({ sessionId, onCountConfirmed }: { sessionId: string; onCountConfirmed?: (raw: number, approved: number) => void }) {
+  const [checkpoint, setCheckpoint] = useState<File | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState('');
   const [threshold, setThreshold] = useState(0.25);
@@ -78,21 +79,8 @@ export default function HeadcountPanel({ sessionId, onCountConfirmed }: { sessio
     setError('');
     setResult(null);
     setCorrected('');
-    const payload = new FormData();
-    payload.append('image', file);
-    payload.append('confidence', String(threshold));
     try {
-      const response = await aiFetch('/api/headcount', { method: 'POST', body: payload });
-      const data: unknown = await response.json();
-      if (!response.ok) {
-        const message = typeof data === 'object' && data !== null && 'detail' in data
-          ? String(data.detail) : `Server returned HTTP ${response.status}`;
-        throw new Error(message);
-      }
-      const parsed = data as HeadcountResult;
-      if (!Number.isInteger(parsed.estimated_count) || !Array.isArray(parsed.boxes)) {
-        throw new Error('Invalid headcount response.');
-      }
+      const parsed = await browserHeadcount(file, threshold, checkpoint);
       setResult(parsed);
       setCorrected(String(parsed.estimated_count));
       setAnalyzedAt(new Date().toISOString());
@@ -133,14 +121,16 @@ export default function HeadcountPanel({ sessionId, onCountConfirmed }: { sessio
     <section style={container} aria-label="YOLO head counting experiment">
       <h3>AI classroom headcount — YOLOv8s</h3>
       <p>Upload a classroom photo to count visible heads. This is an <strong>anonymous estimate</strong>, not proof of individual attendance.</p>
-      <p><small>Use only synthetic or authorized classroom photos. Images are processed by the configured Python service; no face identification is performed. Model licensing must be reviewed before deployment.</small></p>
+      <p><small>Use only synthetic or authorized classroom photos. Inference runs in this browser; no photo is uploaded and no face identification is performed. Model licensing must be reviewed before deployment.</small></p>
+      <label htmlFor="headcount-model">Original exported ONNX model (select locally if not deployed)</label>
+      <input id="headcount-model" type="file" accept=".onnx" disabled={processing} onChange={e => { setCheckpoint(e.target.files?.[0] ?? null); setResult(null); setCorrected(''); }}/>
       <label htmlFor="headcount-image">Classroom photo (JPEG, PNG, WebP; max 10 MB)</label>
       <input id="headcount-image" type="file" accept="image/jpeg,image/png,image/webp"
         style={{ display: 'block', margin: '12px 0', maxWidth: '100%' }}
-        onChange={event => selectFile(event.target.files?.[0] ?? null)}/>
+        disabled={processing} onChange={event => selectFile(event.target.files?.[0] ?? null)}/>
       <label htmlFor="headcount-threshold">Confidence threshold: {threshold.toFixed(2)}</label>
       <input id="headcount-threshold" type="range" min="0.05" max="0.95" step="0.05"
-        value={threshold} onChange={event => {
+        disabled={processing} value={threshold} onChange={event => {
           setThreshold(Number(event.target.value));
           setResult(null);
           setCorrected('');
@@ -148,7 +138,7 @@ export default function HeadcountPanel({ sessionId, onCountConfirmed }: { sessio
       <button type="button" style={button} disabled={!file || processing} onClick={() => { void analyze(); }}>
         {processing ? 'Analyzing image…' : 'Count heads'}
       </button>
-      {error && <p role="alert" style={{ color: '#b91c1c' }}>{error}<br />Check that the configured AI service is available.</p>}
+      {error && <p role="alert" style={{ color: '#b91c1c' }}>{error}<br />Verify the original ONNX model and browser support.</p>}
       {preview && <div style={{ position: 'relative', maxWidth: 760, marginTop: 16 }}>
         <img src={preview} alt="Selected classroom photo" style={{ width: '100%', height: 'auto', display: 'block', borderRadius: 8 }}/>
         {result && <svg viewBox={`0 0 ${result.width} ${result.height}`}

@@ -19,3 +19,5 @@ runs/
 __pycache__/
 .pytest_cache/
 *.py[cod]
+# Generated pinned ONNX Runtime assets
+client/public/ort/

@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './lib/supabase';
-import { aiAvailable } from './lib/aiApi';
 import ClassroomWorkflows from './components/ClassroomWorkflows';
 import HeadcountPanel from './components/HeadcountPanel';
 import GeminiLecturePanel from './components/GeminiLecturePanel';
@@ -223,26 +222,20 @@ function App() {
               joinToken={selectedSessionId === joinSessionId ? joinToken : null}/>
           )}
           {selectedSessionId && role === 'lecturer' && lecturerTab === 'attendance' && <>
-            {aiAvailable && (
               <HeadcountPanel key={'headcount-' + selectedSessionId}
                 sessionId={selectedSessionId}
                 onCountConfirmed={(raw, confirmed) => setApprovedHeadcount(prev => ({
                   raw, confirmed, updateId: (prev?.updateId ?? 0) + 1,
                 }))}/>
-            )}
             <AttendanceControlPanel key={'gate-' + selectedSessionId}
               sessionId={selectedSessionId}
               status={sessions.find(s => s.id === selectedSessionId)?.status ?? 'unknown'}
               headcount={approvedHeadcount}/>
           </>}
-          {selectedSessionId && role === 'lecturer' && lecturerTab === 'ai' &&
-            aiAvailable && <>
+          {selectedSessionId && role === 'lecturer' && lecturerTab === 'ai' && <>
               <GeminiLecturePanel key={'lecture-' + selectedSessionId}/>
               <GeminiHomeworkPanel key={'homework-' + selectedSessionId}/>
           </>}
-          {selectedSessionId && role === 'lecturer' && lecturerTab === 'ai' &&
-            !aiAvailable &&
-            <p>AI service is not configured for this deployment. Attendance, QR, polls and feedback remain available.</p>}
           {!sessions.length && <p>No class sessions yet.</p>}
         </section>
       )}

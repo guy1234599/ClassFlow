@@ -163,3 +163,8 @@ The [full target architecture](docs/IDEAL_SYSTEM_DESIGN.md), [one-class implemen
 
 ### HTTPS student web demo (QR + GPS)
 Use [HOSTED_WEB_DEMO.md](docs/HOSTED_WEB_DEMO.md) for a tested-architecture static HTTPS frontend deployment procedure (Vite → Vercel or similar) and local lecturer YOLO/Gemini demo integration. `client/vercel.json` and `client/.env.example` provide safe configuration templates. They do not imply an actual deployed site or Supabase migration. The QR/GPS database migration and its 15 SQL test cases passed isolated PostgreSQL 16 CI; real Supabase and phone acceptance are still required.
+
+
+## Current AI architecture candidate (2026-11-30)
+
+See [BROWSER_AI.md](docs/BROWSER_AI.md). This supersedes the earlier localhost-only and dedicated-host AI designs: browser ONNX head detection and authenticated Supabase Edge Functions for both Gemini features. Live acceptance requires the exact exported model and configured Gemini secret. Earlier deployment/validation statuses are historical.
