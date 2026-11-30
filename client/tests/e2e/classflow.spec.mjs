@@ -335,7 +335,7 @@ test('lecturer approves a pending student correction and audit is visible', asyn
   await classroom(page);
   await page.getByRole('button', { name: 'Attendance & QR' }).click();
   await expect(page.getByText('GPS rejected my check-in')).toBeVisible();
-  await page.getByRole('button', { name: 'Approve' }).click();
+  await page.getByRole('button', { name: 'Approve', exact: true }).click();
   await expect(page.getByText('Correction request approved.')).toBeVisible();
   await expect(page.getByText('Registered: 1')).toBeVisible();
   await expect(page.getByText(/request_approved/u)).toBeVisible();
