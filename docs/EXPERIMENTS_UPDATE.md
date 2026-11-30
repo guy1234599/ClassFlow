@@ -22,7 +22,7 @@ Read this with the previously committed `docs/TECHNICAL_REPORT.md`, which docume
 - **Supabase Auth/RLS:** role-insertion restrictions tested; student insertion rejected with PostgreSQL 42501.
 - **Supabase Realtime:** session status `open→closed` updated live after SQL Editor change; not a multi-device stress test.
 - **Video:** local FFprobe inspection of permitted provided ~5.678 s MP4: H.264 848×478 video plus AAC audio. **No transcription or summary quality run verified.**
-- **Homework:** two synthetic Java submissions for a Set-based registry rubric. A: Java compile and tests 0 failed; B: compile and tests 3 failed. GPT-6 generated rubric-grounded draft comments manually checked against those synthetic solutions. **Not deployed in the ClassFlow app or validated on real coursework.**
+- **Homework:** two synthetic Java submissions for a Set-based registry rubric. A: Java compile and tests 0 failed; B: compile and tests 3 failed. An early rubric-grounded draft was checked against those synthetic solutions. **Not deployed in the ClassFlow app or validated on real coursework.**
 
 ## Practical choice and license
 YOLOv8s Head Detection checkpoint `v8s-head.pt` is a promising offline experiment. Before embedding/distributing it, check AGPL-3.0 obligations for both checkpoint and Ultralytics runtime. Never commit unapproved classroom media, attendance lists, video, or private homework.
@@ -84,3 +84,6 @@ Five tests per submission: basic registration; duplicate registration; null; whi
 ## 2026-11-28 — consolidated Supabase security/constraint trial
 
 Executed by the student in Supabase SQL Editor using the versioned script `db/classflow_rls_acceptance.sql`: **18 PASS, 0 FAIL, 0 INCONCLUSIVE** across attendance, feedback, poll creation/options/votes, and session status. Rejected writes include forged IDs, duplicates, closed sessions/polls and wrong option ownership; row-level isolation was observed for foreign attendance, feedback and votes. The script rolls back synthetic records. Details and limits: [`RLS_ACCEPTANCE.md`](RLS_ACCEPTANCE.md). These are SQL-role-simulation tests, not full signed-JWT browser penetration tests; UI, concurrency and mobile acceptance remain open.
+
+## Hosted confirmation — 30 November
+Both lecturer Gemini operations returned HTTP 200. The Hebrew homework draft identified all three known B defects. The Hebrew lecture draft covered the six core concepts; exact timestamps remain unverified. Automatic model loading passed locally; the model asset is deployed in the protected preview. Final hosted automatic-load and new student-access checks remain open.

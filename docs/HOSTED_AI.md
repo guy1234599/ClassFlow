@@ -1,5 +1,8 @@
 # Unified website — authenticated remote AI candidate
 
+> Historical rollout reference. Current implementation and acceptance status: [ARCHITECTURE.md](ARCHITECTURE.md), [DEPLOYMENT_ADR.md](DEPLOYMENT_ADR.md), [TRACEABILITY.md](TRACEABILITY.md). Older local-server or pending-migration descriptions are not current deployment instructions.
+
+
 The existing frontend stays on Vercel. The same three Python endpoints run on an HTTPS container host, using `server.hosted_ai:app`, never the unauthenticated local entrypoint. Vite dev retains its existing localhost proxy. No database migration is required. The browser forwards a Supabase access token only to the configured HTTPS origin; the backend verifies it with Supabase Auth and reads the caller's profile under RLS. Requests fail closed, with explicit CORS, bounded uploads and demo-scale per-process rate/concurrency limits. All three original model adapters are retained.
 
 ## Deployment prerequisites

@@ -27,7 +27,7 @@ flowchart TD
 4. **Success panel:** visible confirmation and remaining cap, but never promise absolute physical-presence verification; provide refresh and own cancellation when open.
 5. **Recovery panels:** precise messages for `Expired QR`, `Location permission denied`, `GPS accuracy too low`, `Outside classroom radius`, `Capacity full`, `Already registered`, `Session closed`, `Connectivity problem`. Each includes one next action (rescan, enable GPS, contact lecturer, retry safely).
 6. **Corrections:** explain desired attendance state and reason; submit once, see pending/approved/rejected status. Own attendance may be cancelled while session open, with audit.
-7. **Engagement:** single active poll, one vote per account, written feedback. Students see their own private comments/records only, not classmates' attendance or identities.
+7. **Engagement:** single active poll, one vote per account, written feedback during or after class, plus a separate homework review action for two permitted files. Students see their own private comments/records only, not classmates' attendance or identities.
 8. **Student profile:** editable public-facing display name; no ability to change role or other users' profiles; name appears on permitted instructor exports.
 
 ## Ideal lecturer (desktop/tablet and responsive mobile)
@@ -38,13 +38,13 @@ flowchart TD
 4. **Attendance tab, phase 2 — venue/gate:** show approved count, registered count, remaining count, over-cap state; confirm classroom venue (GPS or manually), radius and acceptable device accuracy; mandatory audit reason for cap changes.
 5. **Attendance tab, phase 3 — invite:** rotate time-limited QR, display readable full-size code and direct link for accessibility. Show expiry and warn when origin is HTTP/localhost because cross-device GPS needs HTTPS.
 6. **Attendance tab, phase 4 — report:** show readable names, session timestamps and attendance method; CSV download properly escapes formulas. Instructor may add/remove a named student with required reason, subject to cap; correction requests can be approved/rejected. Audit list explains changes.
-7. **AI tab:** lecture-video summary and homework rubric/comparison. Clearly labelled as drafts requiring human verification. The public student-site build does not pretend unavailable local-only model endpoints work; in demo the lecturer uses the loopback Python service.
+7. **AI tab:** lecture-video summary and homework rubric/comparison. Clearly labelled as drafts requiring human verification. The hosted site uses browser ONNX and the authenticated Gemini Edge Function.
 8. **Operations/settings:** recording consent, status, session timeline, evidence logs and known limitations.
 
 ## Design system and accessibility
 
 - Large, descriptive action buttons (minimum 44px), semantic labels on inputs, error alerts with `role="alert"`, status text with `role="status"`, readable contrast, predictable keyboard tab order.
-- Mobile top priority is student attendance: no lecturer-only AI panels or photo controls on student screen.
+- Mobile top priority is student attendance: no lecturer-only lecture summary or photo controls on student screen; homework review is available to students.
 - Lecturer uses distinct tabs: Classroom, Attendance, AI; when the active tab changes, the selected class remains stable.
 - Countdown/expiry and capacity state do not rely on color alone. Numeric values are labelled `Detected heads`, `Approved capacity`, `Registered students`, `Remaining slots`.
 - QR token is never included in public comments, telemetry or Git commits. It may be visible to an authorized lecturer so students can scan it.

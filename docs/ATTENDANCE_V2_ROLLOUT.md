@@ -1,5 +1,8 @@
 # ClassFlow v2 — Database migration and safe rollout
 
+> Historical rollout reference. Current implementation and acceptance status: [ARCHITECTURE.md](ARCHITECTURE.md), [DEPLOYMENT_ADR.md](DEPLOYMENT_ADR.md), [TRACEABILITY.md](TRACEABILITY.md). Older local-server or pending-migration descriptions are not current deployment instructions.
+
+
 **Status:** migration code committed to feature branch; **not applied automatically**. Requires the operator to run on the existing ClassFlow Supabase *test* project. Do not represent as a completed migration until user supplies the result.
 
 ## Before running SQL

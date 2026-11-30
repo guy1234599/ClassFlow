@@ -22,7 +22,7 @@
 | ATT-08 | Export synthetic 3-student CSV | Correct count/header/UTF-8 |
 | ATT-09 | Name starting with =,+,-,@ | Neutralized CSV injection |
 | FDB-01 | Valid/blank/oversize feedback | Only valid stored |
-| FDB-02 | Closed session feedback | Rejected |
+| FDB-02 | After-class feedback | Closed accepted; scheduled rejected |
 | POL-01 | 2–6-choice poll | Created by lecturer, no partial open poll |
 | POL-02 | First/duplicate vote | First accepted, second rejected |
 | POL-03 | Closed poll | Vote rejected |
@@ -32,7 +32,7 @@
 | RT-01 | Two browsers status update | Event or refresh shows current state |
 | AI-01 | Same image 35 GT vs 36 YOLO boxes | Audit TP/FP/FN, difficult recall |
 | AI-02 | New classroom photo | Count and error documented |
-| VID-01 | Authorized video and transcript | Summary grounded in source |
+| VID-01 | Authorized MP4 | Summary draft grounded in source |
 | HWK-01 | Two synthetic Java solutions + rubric | Evidence-grounded, human-reviewed feedback |
 | SEC-01 | Secrets and sensitive media absent from Git | Scan passes |
 
@@ -65,3 +65,14 @@ The student executed `db/classflow_rls_acceptance.sql` in Supabase SQL Editor an
 | QR-16 | Public site does not expose unauthenticated local AI services |
 
 **Important:** Previous 18/18 RLS test verified the **legacy** direct-insert model. New SQL explicitly removes that permission; re-running the old suite unchanged will produce an intentionally different result. New DB tests must be logged separately. React CI success is not evidence of Supabase migrations or Android GPS success.
+
+## Final regression additions
+| Test | Expected |
+|---|---|
+| FDB-03 | Student sends feedback after closure; lecturer sees it; forged identity denied |
+| HWK-02 | Student can compare own and authorized reference files; no lecturer-only tools |
+| HWK-03 | Student lecture-summary request rejected server-side; anonymous requests rejected |
+| AI-03 | Versioned model auto-load; missing/HTML/wrong-size assets rejected |
+| AI-04 | Hosted image inference and repeat use; no local server |
+
+The earlier 18-case RLS suite is historical: its closed-feedback rejection and direct attendance insertion expectations precede the current policy. The new browser scenarios use mocks; the deployed policy was inspected after applying db/feedback_after_class.sql. Hosted lecturer Gemini summary and review both returned HTTP 200. New student live acceptance and current CI status remain to be verified.

@@ -1,5 +1,8 @@
 # Proposed Ex2 feature integration — safety notes
 
+> Historical rollout reference. Current implementation and acceptance status: [ARCHITECTURE.md](ARCHITECTURE.md), [DEPLOYMENT_ADR.md](DEPLOYMENT_ADR.md), [TRACEABILITY.md](TRACEABILITY.md). Older local-server or pending-migration descriptions are not current deployment instructions.
+
+
 The original \`main\` branch was a React/Supabase **auth/session status test**, not the full application. This feature branch introduces a proposed attendance/feedback/poll UI and SQL schema. It does **not** deploy SQL, Supabase credentials, web hosting, or AI services.
 
 1. In VS Code, compare this branch with your **local uncommitted** experiments before syncing or checking it out. The local YOLO and image files were not present in GitHub.

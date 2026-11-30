@@ -3,7 +3,7 @@
 **Course:** Introduction to Software Engineering (OOP / OOD)  
 **Assignment:** Ex2 — Vibe Coding & Deep Designing: Web-based Teaching Tool  
 **Document version:** 2.0 — finalized target scope and demo boundaries (2026-11-29)  
-**Status:** Complete target design; v2 code and isolated CI passed. Live Supabase migration and Android HTTPS check remain pending.
+**Status:** Hosted single-class prototype; final acceptance and submission gates in TRACEABILITY.md.
 
 ## 1. Purpose and problem
 
@@ -24,7 +24,7 @@ The highest-priority problem is **attendance**: make it simple for students to r
 
 ## 3. Stakeholders and users
 
-- **Student:** joins a class activity from a smartphone browser, registers attendance, submits feedback, and responds to polls.
+- **Student:** joins a class activity from a smartphone browser, registers attendance, submits feedback during or after class, responds to polls, and reviews permitted homework.
 - **Lecturer:** opens sessions, reviews attendance and feedback, creates polls, exports records, and reviews AI-assisted outputs.
 - **Developer / evaluator:** inspects the repository, documents, tool comparisons, test evidence, and live demo.
 
@@ -33,16 +33,16 @@ The highest-priority problem is **attendance**: make it simple for students to r
 | ID | Capability / work package | Planned demonstrable scope | Verification evidence |
 | --- | --- | --- | --- |
 | WP-01 | Course/session and attendance | Open/close a session; session link or QR entry; identify a participant using a defined prototype flow; prevent duplicates; show lecturer attendance; export spreadsheet-compatible CSV | Register once; duplicate attempt; closed session; compare exported rows to known fixture |
-| WP-02 | Photo-based headcount | Hands-on trial of a reusable people-counting tool on supplied sample images; document error cases; integration into the UI is conditional on feasibility | Manually counted subset vs tool counts; limitations recorded |
+| WP-02 | Photo-based headcount | Hands-on trial of a reusable people-counting tool on supplied sample images; document error cases; integrated browser ONNX inference | Manually counted subset vs tool counts; limitations recorded |
 | WP-03 | Student feedback | Submit a comment/suggestion for a session; display it in lecturer view | Submit, retrieve, invalid/empty input tests |
 | WP-04 | Live polls | Lecturer creates a single-choice poll; participant votes; lecturer sees totals; handle duplicate submissions | Known-vote fixture and duplicate/closed-poll tests |
-| WP-05 | Lecture summaries | Design upload → speech-to-text/transcript → summary flow; conduct a bounded trial with a suitable tool if feasible | Trial input, output, human review, limitations; not assumed to be a complete service |
-| WP-06 | Homework review | Define submission/rubric → LLM feedback flow and safeguards for comparisons; conduct a bounded trial on approved/synthetic examples if feasible | Review output checked against a reference evaluation; limitations documented |
+| WP-05 | Lecture summaries | Design authorized MP4 → Gemini multimedia summary; bounded live trial completed | Trial input, output, human review, limitations; not assumed to be a complete service |
+| WP-06 | Homework review | Define submission/rubric → LLM feedback flow and safeguards for comparisons; compare permitted or synthetic files through the hosted interface | Review output checked against a reference evaluation; limitations documented |
 | WP-07 | Cross-cutting UX, data, tests | Responsive student pages, lecturer view, persistence appropriate to prototype, and basic validation | Browser/phone smoke tests, unit/integration tests, setup instructions |
 | WP-08 | Engineering documentation | README, tool report, this SoW, SRS, use cases, components, class and sequence diagrams, test strategy and conclusions | Documents exist, agree with requirements, and match demonstrated behavior |
 | WP-09 | Demo and submission | Reproducible demonstration of working features and submission through instructor's form | Demo rehearsal, repository check, submission confirmation |
 
-**Scope-control rule:** The instructor names all five feature areas, but does not explicitly specify a separate minimum implementation depth for each. Our baseline prioritizes WP-01, WP-03, and WP-04 as prototype workflows; WP-02, WP-05 and WP-06 as real experiments plus detailed design. If experiments prove easy to integrate, they may be added to the prototype. Any deviation and its evidence will be disclosed.
+**Scope:** All five feature areas are implemented in the single-class prototype. Generalized production quality, licensing and outstanding acceptance gates are tracked separately.
 
 ## 5. Explicit exclusions
 

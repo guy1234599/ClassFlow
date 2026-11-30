@@ -1,5 +1,5 @@
 # ClassFlow — Software Requirements Specification (SRS)
-**Ex2 · Version 2.0 · 2026-11-29 · design complete, mobile rollout pending**
+**Ex2 · Version 2.0 · 2026-11-29 · submission candidate; acceptance results in TRACEABILITY.md**
 
 ## System
 ClassFlow is a lightweight responsive classroom web app for lecturer and student. The assignment is design-first, but requires a runnable 10-minute classroom demonstration. Attendance is highest priority. It also requires student feedback, quick polls, recorded-lecture summaries and LLM-based homework reviews/comparisons.
@@ -18,15 +18,15 @@ ClassFlow is a lightweight responsive classroom web app for lecturer and student
 | FR-05 | P0 | Reject closed/unknown session check-ins | Server/DB rejects stale or invalid writes |
 | FR-06 | P0 | Lecturer views attendance | Correct IDs, times, count; students can't view peers |
 | FR-07 | P0 | Download spreadsheet-compatible attendance CSV | Known rows correct, UTF-8, safe escaping |
-| FR-08 | P1 | Student submits feedback | Nonempty, session-scoped, limited length |
+| FR-08 | P1 | Student submits feedback during or after class | Nonempty, session-scoped, limited length; open or closed session |
 | FR-09 | P1 | Lecturer reviews feedback | Correct class, no cross-student disclosure |
 | FR-10 | P1 | Lecturer creates 2–6-choice quick poll | Only lecturer; question/options validated |
 | FR-11 | P1 | Student votes once | Valid option and open poll/session; UNIQUE(poll,student) |
 | FR-12 | P1 | Lecturer views poll totals and closes poll | Correct tally; closed poll rejects new votes |
 | FR-13 | P2 | Anonymous photo-based headcount experiment | Boxes+count, quality limits and manual override |
 | FR-14 | P2 | Evaluate photo counting vs ground truth | TP/FP/FN only after reviewed matching; count error separately |
-| FR-15 | P2 | Lecture summary pipeline | Authorized video → transcript → sourced summary → human check |
-| FR-16 | P2 | LLM homework review/comparison | Rubric evidence, privacy-safe patterns, human approval |
+| FR-15 | P2 | Lecture summary pipeline | Authorized MP4 → Gemini multimedia analysis → summary draft → human check |
+| FR-16 | P2 | Student and lecturer homework review/comparison | Two permitted files, rubric, human verification |
 | FR-17 | P0 | Student can use mobile browser without app install | Responsive at 360px, touch-friendly |
 | FR-18 | P0 | Correct updates after refresh/realtime | UI shows persisted state, retries clearly |
 
@@ -53,7 +53,7 @@ ClassFlow is a lightweight responsive classroom web app for lecturer and student
 6. AI summary/homework feedback is a draft pending human review.
 
 ## Status
-This is the **target specification**. The existing local React/Supabase prototype supports attendance, feedback, polls, YOLO, and two bounded real Gemini experiments. New QR/GPS-capacity code passed React CI and the database migration passed 15 isolated PostgreSQL 16 acceptance cases, but no one has yet applied the v2 migration to the user's actual Supabase instance or confirmed an HTTPS Android check-in. Production deployment also requires per-course ownership and authenticated public ML APIs.
+The hosted prototype uses browser ONNX and authenticated Supabase Edge Functions. Evidence and outstanding acceptance checks are recorded in TRACEABILITY.md. The target multi-course design is separate from the one-class prototype.
 
 ## SRS v2 amendments — attendance policy and mobile KISS (2026-11-29)
 
@@ -72,6 +72,6 @@ This is the **target specification**. The existing local React/Supabase prototyp
 | FR-29 | P0 | Public AI services verify backend authorization; local unauthenticated demo API is never published |
 | FR-30 | P0 | HTTPS mobile student app and lecturer app see one shared authenticated Supabase state |
 | FR-31 | P1 | Student profile name editable by self; role and others' names not editable |
-| FR-32 | P1 | Public static UI hides ML controls when no protected AI backend exists |
+| FR-32 | P1 | Hosted UI uses browser inference and a protected Edge Function; unavailable services return visible errors |
 
 **New acceptance targets:** approved count persists after refresh, token expires, last seat never oversubscribes, cancellation frees a seat, correction is audited, named CSV opens safely, phone GPS works on HTTPS, and public build has no broken local API buttons. Default 200m distance and 200m device accuracy are project decisions, not instructor-mandated thresholds. The new acceptance IDs and privacy implications are documented in [IDEAL_SYSTEM_DESIGN.md](IDEAL_SYSTEM_DESIGN.md) and [ATTENDANCE_V2_ROLLOUT.md](ATTENDANCE_V2_ROLLOUT.md).

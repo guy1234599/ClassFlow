@@ -1,5 +1,8 @@
 # ClassFlow v2 — HTTPS smartphone demonstration deployment
 
+> Historical rollout reference. Current implementation and acceptance status: [ARCHITECTURE.md](ARCHITECTURE.md), [DEPLOYMENT_ADR.md](DEPLOYMENT_ADR.md), [TRACEABILITY.md](TRACEABILITY.md). Older local-server or pending-migration descriptions are not current deployment instructions.
+
+
 **Date:** 2026-11-29 · **Status:** deployment instructions, not a claim that Vercel is already connected or the site is live.
 
 ## Purpose
