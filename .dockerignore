@@ -1,0 +1,10 @@
+.git
+client
+experiments
+runs
+.env*
+**/.env*
+**/.venv
+**/__pycache__
+*.pt
+*.mp4

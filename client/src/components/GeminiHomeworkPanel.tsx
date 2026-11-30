@@ -1,3 +1,4 @@
+import { aiFetch } from '../lib/aiApi';
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
 
@@ -42,7 +43,7 @@ export default function GeminiHomeworkPanel() {
     data.append('language', language);
     data.append('permission_confirmed', 'true');
     try {
-      const response = await fetch('/api/gemini/homework-review', {
+      const response = await aiFetch('/api/gemini/homework-review', {
         method: 'POST', body: data,
       });
       const obj: unknown = await response.json();

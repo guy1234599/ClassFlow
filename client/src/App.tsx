@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './lib/supabase';
+import { aiAvailable } from './lib/aiApi';
 import ClassroomWorkflows from './components/ClassroomWorkflows';
 import HeadcountPanel from './components/HeadcountPanel';
 import GeminiLecturePanel from './components/GeminiLecturePanel';
@@ -222,7 +223,7 @@ function App() {
               joinToken={selectedSessionId === joinSessionId ? joinToken : null}/>
           )}
           {selectedSessionId && role === 'lecturer' && lecturerTab === 'attendance' && <>
-            {(import.meta.env.DEV || import.meta.env.VITE_CLASSFLOW_ENABLE_LOCAL_AI === 'true') && (
+            {aiAvailable && (
               <HeadcountPanel key={'headcount-' + selectedSessionId}
                 sessionId={selectedSessionId}
                 onCountConfirmed={(raw, confirmed) => setApprovedHeadcount(prev => ({
@@ -235,13 +236,13 @@ function App() {
               headcount={approvedHeadcount}/>
           </>}
           {selectedSessionId && role === 'lecturer' && lecturerTab === 'ai' &&
-            (import.meta.env.DEV || import.meta.env.VITE_CLASSFLOW_ENABLE_LOCAL_AI === 'true') && <>
+            aiAvailable && <>
               <GeminiLecturePanel key={'lecture-' + selectedSessionId}/>
               <GeminiHomeworkPanel key={'homework-' + selectedSessionId}/>
           </>}
           {selectedSessionId && role === 'lecturer' && lecturerTab === 'ai' &&
-            !(import.meta.env.DEV || import.meta.env.VITE_CLASSFLOW_ENABLE_LOCAL_AI === 'true') &&
-            <p>AI demos are available only through the lecturer's local trusted Python service. This public static site does not expose an unauthenticated model API.</p>}
+            !aiAvailable &&
+            <p>AI service is not configured for this deployment. Attendance, QR, polls and feedback remain available.</p>}
           {!sessions.length && <p>No class sessions yet.</p>}
         </section>
       )}

@@ -33,7 +33,7 @@ jobs:
       - name: Install small API test dependencies (no model/GPU)
         run: pip install 'fastapi>=0.115,<1' 'python-multipart>=0.0.9,<1' 'Pillow>=10,<13' 'httpx>=0.27,<1' 'pytest>=8,<10'
       - name: Run API tests
-        run: python -m pytest -q server/test_headcount_api.py server/test_gemini_summary_api.py server/test_gemini_homework_api.py
+        run: python -m pytest -q server/test_headcount_api.py server/test_gemini_summary_api.py server/test_gemini_homework_api.py server/test_hosted_ai.py
   homework-fixture:
     runs-on: ubuntu-latest
     steps:

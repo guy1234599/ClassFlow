@@ -1,3 +1,4 @@
+import { aiFetch } from '../lib/aiApi';
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 
@@ -81,7 +82,7 @@ export default function HeadcountPanel({ sessionId, onCountConfirmed }: { sessio
     payload.append('image', file);
     payload.append('confidence', String(threshold));
     try {
-      const response = await fetch('/api/headcount', { method: 'POST', body: payload });
+      const response = await aiFetch('/api/headcount', { method: 'POST', body: payload });
       const data: unknown = await response.json();
       if (!response.ok) {
         const message = typeof data === 'object' && data !== null && 'detail' in data
@@ -132,7 +133,7 @@ export default function HeadcountPanel({ sessionId, onCountConfirmed }: { sessio
     <section style={container} aria-label="YOLO head counting experiment">
       <h3>AI classroom headcount — YOLOv8s</h3>
       <p>Upload a classroom photo to count visible heads. This is an <strong>anonymous estimate</strong>, not proof of individual attendance.</p>
-      <p><small>Local Python inference only. Photo is not stored by ClassFlow; no face identification is performed. Model licensing must be reviewed before deployment.</small></p>
+      <p><small>Use only synthetic or authorized classroom photos. Images are processed by the configured Python service; no face identification is performed. Model licensing must be reviewed before deployment.</small></p>
       <label htmlFor="headcount-image">Classroom photo (JPEG, PNG, WebP; max 10 MB)</label>
       <input id="headcount-image" type="file" accept="image/jpeg,image/png,image/webp"
         style={{ display: 'block', margin: '12px 0', maxWidth: '100%' }}
@@ -147,7 +148,7 @@ export default function HeadcountPanel({ sessionId, onCountConfirmed }: { sessio
       <button type="button" style={button} disabled={!file || processing} onClick={() => { void analyze(); }}>
         {processing ? 'Analyzing image…' : 'Count heads'}
       </button>
-      {error && <p role="alert" style={{ color: '#b91c1c' }}>{error}<br />Make sure the local Python headcount service is running.</p>}
+      {error && <p role="alert" style={{ color: '#b91c1c' }}>{error}<br />Check that the configured AI service is available.</p>}
       {preview && <div style={{ position: 'relative', maxWidth: 760, marginTop: 16 }}>
         <img src={preview} alt="Selected classroom photo" style={{ width: '100%', height: 'auto', display: 'block', borderRadius: 8 }}/>
         {result && <svg viewBox={`0 0 ${result.width} ${result.height}`}
@@ -174,7 +175,7 @@ export default function HeadcountPanel({ sessionId, onCountConfirmed }: { sessio
           onClick={() => { if (finalCount !== null) onCountConfirmed(result.estimated_count, finalCount); }}>
           Use this confirmed count for QR attendance
         </button>}
-        <p><small>CSV is downloaded locally; the correction is not yet saved to Supabase. Named attendance remains a separate check-in feature.</small></p>
+        <p><small>CSV is downloaded locally; save the approved attendance gate separately to persist the count. Named attendance remains a separate check-in feature.</small></p>
       </div>}
     </section>
   );

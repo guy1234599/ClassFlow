@@ -1,3 +1,4 @@
+import { aiFetch } from '../lib/aiApi';
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
 
@@ -52,7 +53,7 @@ export default function GeminiLecturePanel() {
     body.append('language', language);
     body.append('permission_confirmed', 'true');
     try {
-      const response = await fetch('/api/gemini/lecture-summary', {
+      const response = await aiFetch('/api/gemini/lecture-summary', {
         method: 'POST', body,
       });
       const content: unknown = await response.json();
@@ -91,7 +92,7 @@ export default function GeminiLecturePanel() {
       <h3>AI lecture summary — Gemini</h3>
       <p>Upload a permitted MP4 video. Gemini prepares a summary and possible
         timestamp references for lecturer review.</p>
-      <p><small>Local development API only. The video is sent to Google Gemini,
+      <p><small>The video is sent through the configured AI service to Google Gemini,
         and Google&apos;s free-tier data-use terms apply. Do not upload real
         student recordings without permission. No file or summary is stored in
         ClassFlow.</small></p>
