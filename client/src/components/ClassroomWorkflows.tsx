@@ -1,3 +1,4 @@
+import { errorMessage } from '../lib/errorMessage';
 import { useCallback, useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { supabase } from '../lib/supabase';
@@ -82,7 +83,7 @@ export default function ClassroomWorkflows({ sessionId, role, userId, joinToken,
       }
       setError('');
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(errorMessage(err));
     }
   }, [sessionId]);
 
@@ -114,7 +115,7 @@ export default function ClassroomWorkflows({ sessionId, role, userId, joinToken,
       setInfo(result);
       await refresh();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : String(err));
+      setError(errorMessage(err));
     } finally {
       setBusy(false);
     }

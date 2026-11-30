@@ -1,3 +1,4 @@
+import { errorMessage } from '../lib/errorMessage';
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { supabase } from '../lib/supabase';
@@ -53,13 +54,13 @@ export default function StudentAttendancePanel({ sessionId, joinToken, sessionSt
     setState(a.data as AttendanceStatus);
     setName(String(p.data?.display_name || ''));
   }
-  useEffect(() => { void refresh().catch(e => setError(String(e))); }, [sessionId, userId]);
+  useEffect(() => { void refresh().catch(e => setError(errorMessage(e))); }, [sessionId, userId]);
 
   async function execute(cb: () => Promise<string>) {
     if (busy) return;
     setBusy(true); setError(''); setMessage('');
     try { setMessage(await cb()); await refresh(); onUpdated?.(); }
-    catch (e: unknown) { setError(e instanceof Error ? e.message : String(e)); }
+    catch (e: unknown) { setError(errorMessage(e)); }
     finally { setBusy(false); }
   }
 
