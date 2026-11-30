@@ -1,147 +1,27 @@
-# ClassFlow – Technical Tools Evaluation Report
+# Technical tools report
+## Criteria
+Functional suitability, integration complexity, privacy, cost, reliability and maintainability. Experiments are bounded observations.
 
-**Project:** ClassFlow – Web-Based Teaching Tool  
-**Status:** In Progress  
-**Purpose:** Evaluate and validate technologies for the ClassFlow prototype.
-
-## 1. Evaluation Objectives
-
-The objective of this report is to evaluate existing technologies for developing a web-based classroom management system.
-
-The evaluation focuses on feasibility, implementation complexity, maintainability, cost, security, and suitability for live classroom demonstrations.
-
-## 2. Evaluation Criteria
-
-The technologies are evaluated according to:
-
-- Functional suitability
-- Ease of development and integration
-- Security and access control
-- Performance and reliability
-- Cost and availability
-- Maintainability and extensibility
-
-## 3. Frontend Evaluation
-
-**Selected candidate:** React + TypeScript + Vite
-
-**Alternatives considered:** Vanilla JavaScript and Next.js.
-
-### Practical Experiment
-
-A React application was created using Vite and TypeScript.
-
-The development server started successfully, and the production build completed without errors.
-
-**Observed result:**
-
-- Vite version: 8.3.8
-- Modules transformed: 20
-- Production build time: 341 ms
-- Build result: PASS
-
-**Conclusion:** React, TypeScript, and Vite are technically feasible for the ClassFlow frontend.
-
-## 4. Database and Authentication Evaluation
-
-**Selected candidate:** Supabase
-
-**Alternative considered:** Firebase
-
-### Practical Experiment
-
-A Supabase project was created with two database tables:
-
-- `class_sessions`
-- `profiles`
-
-A sample classroom session was inserted and retrieved successfully.
-
-Authentication was tested using an email/password account.
-
-### Security Experiment
-
-Row Level Security was enabled.
-
-The following authorization scenarios were tested:
-
-- Lecturer role verification: PASS
-- Lecturer session insertion: PASS
-- Student session insertion rejection: PASS
-
-The student insertion attempt returned PostgreSQL error `42501`, indicating that the RLS policy rejected the operation.
-
-These tests were performed using simulated authenticated database roles in the SQL Editor.
-
-### Frontend Integration Experiment
-
-The React application was connected to Supabase using the official JavaScript client.
-
-The application successfully:
-
-- Authenticated a lecturer.
-- Retrieved the lecturer's role.
-- Retrieved classroom session data.
-- Displayed the results in the browser.
-
-**Conclusion:** Supabase is a feasible candidate for authentication, persistent storage, and role-based authorization.
-
-## 5. Limitations
-
-The following capabilities have not yet been verified:
-
-- Realtime updates across multiple devices.
-- Classroom-scale concurrent usage.
-- People counting from classroom images.
-- AI-based lecture summarization.
-- LLM-based homework evaluation.
-- Full security and privacy testing.
-
-## 6. Preliminary Technology Decisions
-
-| Component | Candidate | Status |
+| Tool | Practical evidence | Decision |
 |---|---|---|
-| Frontend | React + TypeScript | Validated |
-| Build tooling | Vite | Validated |
-| Database | Supabase PostgreSQL | Basic validation passed |
-| Authentication | Supabase Auth | Basic validation passed |
-| Authorization | PostgreSQL RLS | Basic validation passed |
-| Realtime communication | Supabase Realtime | Pending |
-| People counting | Existing computer vision model | Pending |
-| Lecture summarization | Transcription + LLM | Pending |
-| Homework review | Existing LLM service | Pending |
+| React, TypeScript, Vite | Local production build and hosted frontend succeeded | Responsive reusable components |
+| Supabase Auth/Postgres/RLS | Login, role-restricted writes, earlier 18/18 RLS scenarios; 15/15 isolated PostgreSQL v2 cases | Identity and database consistency |
+| Supabase Realtime | Session open-to-closed change observed in browser | Subscription plus refresh fallback |
+| COCO-SSD | 8 detections regular; 17 tiled on p1 | Rejected for dense classroom image |
+| MediaPipe Lite0/Lite2 | 2 / 4 detections on p1 | Rejected for this sample |
+| YOLOv8s head (PyTorch) | 36 predictions on p1 | Retain task-specific detector |
+| ONNX Runtime Web | Same raw count 36, visually similar detections reported; approximately 15 seconds | Browser inference, no dedicated server |
+| Gemini 3.1 Flash Lite | CS50 Linear Search summary; two synthetic Java registries; both hosted operations HTTP 200 | Advisory drafts |
+| Vercel | Protected preview READY with embedded ONNX | Single HTTPS site for mobile access |
 
-## 7. Next Experiments
+## Headcount methodology
+Manual reference: 35 definite annotations; earlier rough estimate around 38. These are different counting protocols. Geometric comparison found 33 provisional matches, 3 unmatched predictions and 2 unmatched annotations; not human-reviewed TP/FP/FN. No precision/recall rate is claimed. Threshold 0.25, IoU 0.7, image size 1280, FP32 ONNX export. Additional images and controlled timing are needed for generalization.
 
-1. Verify database updates between two active clients.
-2. Evaluate people-counting tools using provided classroom images.
-3. Evaluate transcription and lecture summarization.
-4. Evaluate LLM-based homework review.
-5. Record comparisons, measurements, limitations, and final technology decisions.
+## Video summary
+A previous CS50 Linear Search transcript comparison matched six core facts (definition, traversal, successful 9, absent 50, worst O(n), best Omega(1)). The hosted run on 30 November returned a Hebrew summary and HTTP 200. Exact timestamps and statements about the original recording still require source review.
 
-## 8. Preliminary Conclusion
+## Homework comparison
+Synthetic AttendanceRegistryA/B and independent Java harness: A 5/5, B 2/5. The hosted draft identified null dereference, duplicate registration return value and representation exposure. The draft does not execute code; a defensive copy is preferable to merely an unmodifiable view when snapshot semantics require independence. This fixture does not establish reliability on other assignments.
 
-The initial experiments demonstrate that React, Vite, and Supabase can support the basic technical requirements of the ClassFlow prototype.
-
-Further testing is required before making final decisions regarding realtime functionality, computer vision, and AI integration.
-## Realtime Communication Experiment
-
-**Technology:** Supabase Realtime – Postgres Changes
-
-**Objective:** Verify that changes to classroom session data can be reflected in the React interface without refreshing the page.
-
-**Procedure:**
-
-1. Enabled Realtime publication for the `class_sessions` table.
-2. Subscribed to database changes using the Supabase JavaScript client.
-3. Confirmed that the subscription reached `SUBSCRIBED` status.
-4. Updated a sample session's status through the Supabase SQL Editor.
-5. Observed the updated status in the React application.
-
-**Observed result:** PASS
-
-The session status changed from `open` to `closed` automatically, without a browser refresh.
-
-**Limitations:** The experiment used a single authenticated browser client and a database update performed through the SQL Editor. Multi-user concurrency, high-frequency updates, and classroom-scale performance have not yet been evaluated.
-
-**Conclusion:** Supabase Realtime is suitable for further evaluation as the mechanism for live attendance, feedback, and polling updates in ClassFlow.
+## Selection and limits
+Browser inference avoids moving photos to a server; Gemini uses a server-side secret and authorized files. Free quota is not guaranteed. Python/FastAPI remains an earlier experiment. Model provenance, AGPL obligations and runtime notices require review before release. See EXPERIMENTS_UPDATE.md for earlier trials and TRACEABILITY.md for acceptance status.

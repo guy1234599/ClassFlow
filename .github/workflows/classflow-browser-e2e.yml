@@ -1,0 +1,54 @@
+name: ClassFlow isolated browser E2E
+on:
+  push:
+    branches: [feat/ex2-design-and-demo-candidate, feat/ex2-automatic-model]
+    paths:
+      - 'client/**'
+      - '.github/workflows/classflow-browser-e2e.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'client/**'
+      - '.github/workflows/classflow-browser-e2e.yml'
+jobs:
+  browser-e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      CI: 'true'
+      # Test-only sentinel: all Supabase HTTP requests are intercepted by Playwright.
+      # No real accounts, Supabase API keys, or databases are accessed by these tests.
+      VITE_SUPABASE_URL: https://classflow-e2e.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: test-publishable-key-not-real
+      VITE_CLASSFLOW_ENABLE_LOCAL_AI: 'false'
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - name: Install pinned application dependencies
+        run: npm ci
+      - name: Install isolated browser test runner (no manifest or lockfile changes)
+        run: npm install --no-save --no-package-lock @playwright/test@1.58.2
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Build for production
+        run: npm run build
+      - name: Run isolated browser scenarios
+        run: npx playwright test --config playwright.config.mjs
+      - name: Upload failed browser traces and report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: classflow-playwright-report
+          path: |
+            client/playwright-report/
+            client/test-results/
+          retention-days: 7

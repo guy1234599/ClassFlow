@@ -1,0 +1,23 @@
+# Secrets / local user data
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Model checkpoints and classroom media must never be committed
+*.pt
+*.onnx
+experiments/
+runs/
+*.mp4
+
+# Local Python runtime/cache
+.venv/
+**/.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+# Generated pinned ONNX Runtime assets
+client/public/ort/

@@ -2,8 +2,8 @@
 
 **Course:** Introduction to Software Engineering (OOP / OOD)  
 **Assignment:** Ex2 — Vibe Coding & Deep Designing: Web-based Teaching Tool  
-**Document version:** 0.1 — proposed baseline  
-**Status:** Planning; implementation and test results are not yet verified
+**Document version:** 2.0 — finalized target scope and demo boundaries (2026-11-29)  
+**Status:** Hosted single-class prototype; final acceptance and submission gates in TRACEABILITY.md.
 
 ## 1. Purpose and problem
 
@@ -24,7 +24,7 @@ The highest-priority problem is **attendance**: make it simple for students to r
 
 ## 3. Stakeholders and users
 
-- **Student:** joins a class activity from a smartphone browser, registers attendance, submits feedback, and responds to polls.
+- **Student:** joins a class activity from a smartphone browser, registers attendance, submits feedback during or after class, responds to polls, and reviews permitted homework.
 - **Lecturer:** opens sessions, reviews attendance and feedback, creates polls, exports records, and reviews AI-assisted outputs.
 - **Developer / evaluator:** inspects the repository, documents, tool comparisons, test evidence, and live demo.
 
@@ -33,16 +33,16 @@ The highest-priority problem is **attendance**: make it simple for students to r
 | ID | Capability / work package | Planned demonstrable scope | Verification evidence |
 | --- | --- | --- | --- |
 | WP-01 | Course/session and attendance | Open/close a session; session link or QR entry; identify a participant using a defined prototype flow; prevent duplicates; show lecturer attendance; export spreadsheet-compatible CSV | Register once; duplicate attempt; closed session; compare exported rows to known fixture |
-| WP-02 | Photo-based headcount | Hands-on trial of a reusable people-counting tool on supplied sample images; document error cases; integration into the UI is conditional on feasibility | Manually counted subset vs tool counts; limitations recorded |
+| WP-02 | Photo-based headcount | Hands-on trial of a reusable people-counting tool on supplied sample images; document error cases; integrated browser ONNX inference | Manually counted subset vs tool counts; limitations recorded |
 | WP-03 | Student feedback | Submit a comment/suggestion for a session; display it in lecturer view | Submit, retrieve, invalid/empty input tests |
 | WP-04 | Live polls | Lecturer creates a single-choice poll; participant votes; lecturer sees totals; handle duplicate submissions | Known-vote fixture and duplicate/closed-poll tests |
-| WP-05 | Lecture summaries | Design upload → speech-to-text/transcript → summary flow; conduct a bounded trial with a suitable tool if feasible | Trial input, output, human review, limitations; not assumed to be a complete service |
-| WP-06 | Homework review | Define submission/rubric → LLM feedback flow and safeguards for comparisons; conduct a bounded trial on approved/synthetic examples if feasible | Review output checked against a reference evaluation; limitations documented |
+| WP-05 | Lecture summaries | Design authorized MP4 → Gemini multimedia summary; bounded live trial completed | Trial input, output, human review, limitations; not assumed to be a complete service |
+| WP-06 | Homework review | Define submission/rubric → LLM feedback flow and safeguards for comparisons; compare permitted or synthetic files through the hosted interface | Review output checked against a reference evaluation; limitations documented |
 | WP-07 | Cross-cutting UX, data, tests | Responsive student pages, lecturer view, persistence appropriate to prototype, and basic validation | Browser/phone smoke tests, unit/integration tests, setup instructions |
 | WP-08 | Engineering documentation | README, tool report, this SoW, SRS, use cases, components, class and sequence diagrams, test strategy and conclusions | Documents exist, agree with requirements, and match demonstrated behavior |
 | WP-09 | Demo and submission | Reproducible demonstration of working features and submission through instructor's form | Demo rehearsal, repository check, submission confirmation |
 
-**Scope-control rule:** The instructor names all five feature areas, but does not explicitly specify a separate minimum implementation depth for each. Our baseline prioritizes WP-01, WP-03, and WP-04 as prototype workflows; WP-02, WP-05 and WP-06 as real experiments plus detailed design. If experiments prove easy to integrate, they may be added to the prototype. Any deviation and its evidence will be disclosed.
+**Scope:** All five feature areas are implemented in the single-class prototype. Generalized production quality, licensing and outstanding acceptance gates are tracked separately.
 
 ## 5. Explicit exclusions
 
@@ -128,7 +128,7 @@ Numeric performance/accuracy thresholds are **not invented** in this document; t
 
 Any scope change should record: requirement affected; rationale; impact on design, tests and demo; and current status. Prefer small, testable commits. A work package is **done** only when its stated evidence exists, documentation reflects reality, and known limitations are recorded.
 
-## 12. Open decisions
+## 12. Open decisions in the initial baseline (resolved in v2 below)
 
 - Technology stack, hosting/local demonstration method, and persistence solution.
 - Participant identification and lecturer access model.
@@ -137,3 +137,16 @@ Any scope change should record: requirement affected; rationale; impact on desig
 - Final live-demo coverage and fallback behavior.
 
 **Next activity:** technical-tool evaluation and a small runnable feasibility test, followed by a more precise SRS and UML design.
+
+
+## V2 design baseline and closed deployment decision — 2026-11-29
+
+The initial version 0.1 planning statements above describe the **first iteration**; they are superseded for QR/GPS/capacity by [IDEAL_SYSTEM_DESIGN.md](IDEAL_SYSTEM_DESIGN.md), [PROTOTYPE_IMPLEMENTATION_DESIGN.md](PROTOTYPE_IMPLEMENTATION_DESIGN.md), [SCREEN_FLOWS.md](SCREEN_FLOWS.md) and [DEPLOYMENT_ADR.md](DEPLOYMENT_ADR.md).
+
+**Additional WP-10:** implement QR-based attendance with explicit GPS permission, lecturer-confirmed YOLO/manual cap, atomic final-seat enforcement, student cancellation/correction requests, lecturer manual corrections and history, readable attendance report. Target: HTTPS student web and protected service API; demo: one-class Supabase + laptop ML. A signed-in phone E2E check and new SQL acceptance tests are required; **the prepared SQL migration is not evidence that these behaviors have been deployed**.
+
+Other scope decisions: no production-wide enrollment/SSO/face recognition, no automatic grading, no public unauthenticated AI service. The student-facing Web remains available without an installed native app; streaming/hosting can be selected independently of React.
+
+
+### Resolved decisions (v2)
+Selected React/Vite, Supabase Auth/Postgres/RLS, local YOLO and Gemini AI experiments. The ideal HTTPS frontend and protected ML backend are specified in `IDEAL_SYSTEM_DESIGN.md`; the prototype's specific API and user screens are in `PROTOTYPE_IMPLEMENTATION_DESIGN.md` and `SCREEN_FLOWS.md`. Short-lived QR/GPS check-in is subject to lecturer-confirmed photo/manual capacity, transactional quota, corrections and audit. The local server is a demo deployment choice rather than a permanent browser requirement. Remaining tasks are applying SQL to the actual test project, physical mobile acceptance, and the ten-minute presentation, not unresolved system design.

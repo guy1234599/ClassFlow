@@ -1,0 +1,6 @@
+# Conclusion
+ClassFlow brings the five classroom tools into one responsive application. Attendance combines authenticated QR check-in, reported location, an independently confirmed capacity and a named CSV report. The database, not the browser, enforces quota and duplicate constraints. Feedback and polls reuse the session context.
+
+The technology trials favored a specialized YOLOv8s head detector over generic body detectors on a dense classroom image. Browser ONNX reproduced a raw count of 36 on that example. Both hosted Gemini operations returned HTTP 200; the homework comparison found three known defects in the synthetic Java fixture, independently checked with Java tests. These are bounded feasibility results, not general accuracy guarantees.
+
+Moving inference to the browser and Gemini requests to Supabase removed the need for a dedicated Python server. The design emphasizes separation of responsibilities, reusable tools and database-side consistency. Limitations include location spoofing, one-class authorization, model accuracy and licensing, provider quotas, and human validation of summaries/reviews. Final live acceptance and classroom presentation must be recorded separately.

@@ -1,0 +1,10 @@
+# ultralytics already installed in ClassFlow/experiments/.venv from the successful offline trial.
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+python-multipart>=0.0.9,<1
+Pillow>=10,<13
+ultralytics>=8.3,<9
+# Gemini SDK is used only when a real summary is requested.
+google-genai>=1.0,<3
+httpx>=0.27,<1  # API tests only
+pytest>=8,<10  # API tests only

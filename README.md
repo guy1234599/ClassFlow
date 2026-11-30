@@ -1,131 +1,50 @@
 # ClassFlow — Web-Based Teaching Tool
 
-**Course:** Introduction to Software Engineering (OOP / OOD)  
-**Assignment:** Ex2 — Vibe Coding & Deep Designing  
-**Project status:** Planning / prototype development (not yet implemented)
+Introduction to Software Engineering (OOP/OOD) · Ex2: Vibe Coding & Deep Designing
 
-## 1. Problem Statement
+## Problem and scope
+Classroom participation is spread across several tools. ClassFlow combines attendance, feedback, polls, lecture summaries and homework review in one responsive web application. Attendance is the main feature: a lecturer estimates the number of students from a photo, confirms the capacity, opens a QR invitation and exports named attendance records. Students use a phone browser without installing an application.
 
-Classroom activities are often spread across separate tools, making it harder for lecturers to track attendance, collect timely feedback, run quick polls, and review learning materials. Students also need a straightforward way to participate from their phones without installing a dedicated mobile application.
+## Features
+- Lecturer: create/open/close sessions, review feedback, create polls, inspect votes, count heads, confirm capacity, generate expiring QR codes, handle corrections and export named CSV.
+- Student: sign in, scan QR, grant location permission, register once, cancel or request a correction, vote, send feedback during or after class and compare permitted source files against a rubric.
+- Lecture summaries and homework comparisons use Gemini through an authenticated Edge Function. Results are drafts, not verified grades or transcripts.
 
-ClassFlow is a proposed, lightweight, web-based teaching tool that brings these activities into a single interface. The assignment emphasizes **software design and demonstrable feasibility** over writing code from scratch.
+## Architecture
+React/TypeScript/Vite on Vercel; Supabase Auth, PostgreSQL, RLS, Realtime and database RPCs; YOLOv8s head detection exported to ONNX and executed in a browser worker; Gemini through Supabase Edge Functions. No permanent Python server is required. Python code in server/ documents earlier experiments.
 
-## 2. Project Goals
+[Private preview](https://classflow-v2-git-feat-ex2-automatic-model-guygg197-8335.vercel.app) requires authorized Vercel access and a separate ClassFlow account. Public distribution and instructor access are separate release decisions.
 
-1. Make student attendance registration simple and provide lecturers with usable attendance reports.
-2. Support in-class and asynchronous student feedback.
-3. Allow lecturers to create quick polls and view results.
-4. Investigate machine-learning-assisted summaries of recorded lessons.
-5. Investigate LLM-assisted review of homework, including comparisons where appropriate and permitted.
-6. Demonstrate an end-to-end, smartphone-friendly web prototype in class.
+## Run locally
+Requires Node.js, npm and an authorized Supabase project. In client/, copy .env.example to .env.local and configure the project URL and publishable key. For a fresh database use the schema and role prerequisites in [attendance rollout](docs/ATTENDANCE_V2_ROLLOUT.md), then db/proposed_features.sql, db/attendance_v2.sql and db/feedback_after_class.sql, then db/classroom_realtime.sql. Do not run the mock schema on Supabase.
 
-**Highest-priority capability:** attendance management, including investigating photo-based counting and spreadsheet export.
+```sh
+cd client
+npm ci
+npm run build
+npm run dev
+```
 
-## 3. Intended Users
+The versioned ONNX asset loads automatically. Configure GEMINI_API_KEY only in Supabase Edge Function secrets; deploy supabase/functions/classflow-ai/index.ts and allow the exact frontend origin. Never commit keys. QR location checks require HTTPS on a phone.
 
-- **Student:** accesses the teaching activities through a smartphone browser, registers attendance, submits feedback, and responds to polls.
-- **Lecturer:** manages classroom sessions, reviews attendance and feedback, creates polls, and accesses AI-assisted outputs.
+## Design and verification
+| Artifact | File |
+|---|---|
+| Scope | [SoW](docs/SOW.md) |
+| Requirements | [SRS](docs/SRS.md) |
+| Use cases | [Use cases](docs/USE_CASES.md) |
+| Components | [Architecture](docs/ARCHITECTURE.md) |
+| Low-level diagrams | [UML](docs/UML.md) |
+| Tool trials | [Technical report](docs/TECHNICAL_REPORT.md) |
+| Test design and evidence | [Testing strategy](docs/TEST_STRATEGY.md) |
+| Requirement coverage | [Traceability](docs/TRACEABILITY.md) |
+| Deployment | [ADR](docs/DEPLOYMENT_ADR.md) |
+| Security | [Security](docs/SECURITY.md) |
+| Demo | [Runbook](docs/DEMO_RUNBOOK.md) |
+| Results | [Conclusion](docs/CONCLUSION.md) |
 
-## 4. Proposed Scope
+## Limitations
+One-class prototype: no institutional integration, course enrollment isolation, facial identification, tamper-proof GPS or automatic grading. After-class feedback requires connectivity. Model accuracy and summary timestamps require human verification. Google provider quotas and video size/time limits apply. Model redistribution and third-party notices require review before broader release. No private class materials or credentials should be published.
 
-The following table is the team's **initial implementation plan**, not an assertion that functionality is already complete.
-
-| Capability | Planned prototype / evidence |
-| --- | --- |
-| Attendance registration | Open a class session; allow a student to register once; display the attendance list; export CSV. A QR code may provide the entry link. |
-| Photo-based attendance estimation | Evaluate an existing people-counting tool against the supplied classroom photos; document accuracy and limitations. Photo counts are not identity verification. |
-| Student feedback | Submit comments or suggestions tied to a session; display them to the lecturer. |
-| Live polls | Create a simple multiple-choice poll, submit one response per participant, and display results. |
-| Lecture video summaries | Design the processing flow and carry out a bounded experiment with an existing tool, if feasible. |
-| LLM homework review | Define an input/output contract and evaluate an existing model using example submissions, if feasible. |
-
-All five requested feature areas will be addressed in the design. The **actual demo coverage** will be documented based on verified working functionality, not assumptions.
-
-### Out of scope for the prototype
-
-- Native Android or iOS applications.
-- Full Moodle, Zoom, or institutional identity-system integration.
-- Facial recognition or biometric identification of students.
-- A production-grade university-wide learning management system.
-- Automatic grading presented as an authoritative replacement for lecturer assessment.
-
-## 5. Representative User Journey
-
-1. A lecturer opens a class session.
-2. A student visits a mobile-friendly session link (potentially via QR code).
-3. The student registers attendance; the system handles duplicate attempts.
-4. The lecturer views attendance and exports a spreadsheet-compatible CSV.
-5. The lecturer opens a poll; students respond from their phones.
-6. Students submit feedback; the lecturer reviews it.
-
-This is a **target workflow** to validate during prototype development.
-
-## 6. Initial Design Principles
-
-- **KISS:** few steps for the student and a clear lecturer dashboard.
-- **Separation of concerns:** UI, application logic, domain rules, and storage/external services are kept distinct.
-- **Modularity:** AI and image analysis are replaceable components, rather than tightly coupled to the core application.
-- **Traceability:** every important requirement maps to a design element and a verification test.
-- **Reuse first:** evaluate and reuse suitable libraries or tools; record practical experiments in the technical report.
-- **Privacy by design:** use synthetic data in public examples; avoid publishing actual student names or email addresses; limit access to class records.
-
-## 7. Data and Sample Materials
-
-The instructor supplied sample class photographs, a short video, and participant spreadsheets for exploration and testing. Such materials are **not automatically authorized for public redistribution**. Raw student lists and identifiable photos/videos must not be added to a public repository without appropriate permission. Synthetic fixtures should be used for publicly shared tests and demos.
-
-## 8. Architecture (Proposed)
-
-The intended architecture has four conceptual parts:
-
-- **Presentation:** mobile student interface and lecturer dashboard.
-- **Application services:** class-session workflows, attendance, polls, feedback, and authorization.
-- **Domain model:** students, sessions, attendance records, polls, votes, and feedback.
-- **Infrastructure:** data persistence, CSV export, image analysis, and optional AI adapters.
-
-Technology choices, database, deployment method, and authentication approach are **pending evaluation** in the technical tools report.
-
-## 9. Verification Approach
-
-The prototype will be evaluated with unit, integration, and end-to-end scenarios where applicable. Core acceptance checks include:
-
-- One attendance record per student per session, including duplicate-attempt handling.
-- Rejection of invalid/closed-session actions according to the selected access model.
-- Correct attendance export for a known synthetic sample.
-- Valid poll counting and rejection/handling of duplicate votes.
-- Feedback appearing in the correct lecturer session.
-- A complete demo using a smartphone browser and lecturer view.
-- For AI and image experiments, comparison against manually checked examples with limitations documented.
-
-Detailed test cases and results belong in the testing strategy/report.
-
-## 10. Required Project Deliverables
-
-The assignment calls for:
-
-1. Repository and README defining the problem and scope.
-2. Submission using the instructor's form.
-3. Technical-related tools report supported by hands-on testing.
-4. Scope of Work (SoW).
-5. Software Requirements Specification (SRS).
-6. Main use cases / user stories.
-7. Main software components.
-8. Low-level class diagrams and sequence diagrams.
-9. Testing strategy addressing the designed components.
-10. A composed/implemented KISS web demo.
-11. An in-class demonstration (approximately 10 minutes).
-12. A short conclusion describing results.
-
-## 11. Running the Application
-
-**Not available yet.** Setup, run, and demo instructions will be added only after the technology stack and a working prototype have been verified.
-
-## 12. Current Status and Open Decisions
-
-**Completed:** initial problem definition, goals, proposed scope, and requirements mapping.  
-**Next:** evaluate candidate web-development and people-counting tools, document the SoW/SRS, and build the smallest end-to-end prototype.
-
-**Open design decisions:** technology stack, deployment strategy, student identification/authorization, data persistence, and the actual demo coverage of AI functionality.
-
----
-
-*This README is a living project document. Its status and claims should be updated to match the actual implementation and test evidence.*
+## Status
+Both hosted lecturer Gemini operations returned HTTP 200 on 30 November. The original photo produced 36 detections in browser inference. Automatic model loading passed local acceptance and is deployed in a protected preview. The operator confirmed automatic hosted inference, student homework review, closed-session feedback, a basic poll/vote and named CSV export. The CSV was matched to its database record. See traceability and testing strategy for remaining automated checks, unrecorded edge cases and submission gates.
