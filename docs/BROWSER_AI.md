@@ -15,3 +15,6 @@ Select generated .onnx in Attendance & QR. Do not publish it until checkpoint/li
 - One live lecturer/student scenario: model boxes, manual correction, save capacity, QR/GPS check-in, capacity/duplicate/expiry, CSV, poll/feedback/correction.
 - Gemini: same CS50 clip and Java fixture, compare reference checks and 3 intentional defects; verify missing consent, invalid files, missing/expired token, student forbidden, missing key and timeout. Free Edge request duration is limited; a long video may time out even if within 25 MiB; report honestly and use short authorized clips.
 - Browser local file selection currently must be repeated after the panel remounts. A preconfigured model asset requires license approval. Real inference, live Gemini and deployment are pending until actual tests pass.
+
+## CI diagnosis
+Initial browser build failed before tests because the npm 1.22.0 tarball does not include a top-level LICENSE file. The vendoring script now copies a checked-in upstream MIT notice instead. Java, isolated PostgreSQL and Python API mock jobs passed on the preceding revision; browser tests had not executed. The full release-specific third-party notices and checkpoint redistribution terms still require verification.

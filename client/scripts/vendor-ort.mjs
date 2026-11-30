@@ -12,7 +12,8 @@ try{
   const dst='public/ort';mkdirSync(dst,{recursive:true});
   const dist=join(dir,'package','dist');
   for(const name of readdirSync(dist).filter(n=>n==='ort.wasm.min.mjs'||/^ort-wasm-simd-threaded\.(wasm|mjs)$/.test(n)))cpSync(join(dist,name),join(dst,name));
-  for(const name of ['LICENSE'])cpSync(join(dir,'package',name),join(dst,name));
+  // The published 1.22.0 npm tarball omits LICENSE. Preserve the upstream MIT notice.
+  cpSync('third-party/onnxruntime-LICENSE.txt',join(dst,'LICENSE.txt'));
   for(const name of ['ort.wasm.min.mjs','ort-wasm-simd-threaded.mjs','ort-wasm-simd-threaded.wasm'])
     if(!readdirSync(dst).includes(name))throw Error('Missing ORT artifact: '+name);
 }finally{rmSync(dir,{recursive:true,force:true});}
