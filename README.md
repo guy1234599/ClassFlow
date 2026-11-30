@@ -48,3 +48,13 @@ One-class prototype: no institutional integration, course enrollment isolation, 
 
 ## Status
 Both hosted lecturer Gemini operations returned HTTP 200 on 30 November. The original photo produced 36 detections in browser inference. Automatic model loading passed local acceptance and is deployed in a protected preview. The operator confirmed automatic hosted inference, student homework review, closed-session feedback, a basic poll/vote and named CSV export. The CSV was matched to its database record. See traceability and testing strategy for remaining automated checks, unrecorded edge cases and submission gates.
+
+## AI-Assisted Development Disclosure
+
+In accordance with the assignment's Vibe Coding and Deep Designing approach, ChatGPT was used extensively throughout the development of ClassFlow, including software design, code generation, component integration, debugging, documentation, and automated testing.
+
+The development process included evaluation of technical alternatives, practical experiments, iterative refinement, and manual validation of the application's functionality.
+
+The author directed the development process, defined requirements, made and approved design decisions, performed practical acceptance tests, and assumes responsibility for the final submitted system.
+
+AI-generated outputs were subject to review and testing rather than being accepted solely on the basis of generated responses.
