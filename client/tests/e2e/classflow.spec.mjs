@@ -134,7 +134,7 @@ async function fakeSupabase(page, store) {
           return send({ token: TOKEN, expires_at: AFTER });
         case 'classflow_cancel_my_checkin':
           store.roster = store.roster.filter(r => r.student_id !== loggedIn);
-          store.audit.push({ id: 'audit-cancel', actor_id: loggedIn,
+          store.audit.push({ id: 'audit-cancel', session_id: SESSION, actor_id: loggedIn,
             target_student_id: loggedIn, action: 'cancel',
             reason: body.p_reason, created_at: STAMP });
           return send({ status: 'cancelled' });
@@ -152,7 +152,7 @@ async function fakeSupabase(page, store) {
               store.roster.push({ id: 'attendance-corrected', session_id: SESSION,
                 student_id: r.student_id, checked_in_at: STAMP, method: 'lecturer_manual' });
             }
-            store.audit.push({ id: 'audit-resolution', actor_id: LECTURER,
+            store.audit.push({ id: 'audit-resolution', session_id: SESSION, actor_id: LECTURER,
               target_student_id: r.student_id, action: 'request_approved',
               reason: body.p_note, created_at: STAMP });
           }
