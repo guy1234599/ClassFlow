@@ -25,3 +25,6 @@ The original one-class checkpoint was exported to ONNX (44,572,809 bytes). The l
 
 ## Automatic model asset candidate
 The lecturer no longer selects a model file. The browser requests `/models/v8s-head-v1.onnx` from the same site, verifies the exact expected byte length (44,572,809), and uses the HTTP cache with a versioned path. The model file must be supplied by the project owner; the connector does not have access to the local checkpoint. Copy the tested export into `client/public/models/v8s-head-v1.onnx` for a private local test. The existing public candidate remains unchanged. The Vercel project's deployment protection is disabled; do not push the checkpoint to an auto-deployed branch until private preview access or distribution compliance is arranged. No new hosting service or model selection is needed. Live automatic loading and repeat-cache behavior are pending verification.
+
+### Automatic loading local acceptance
+The project owner reports that the local Vite acceptance test with the exact exported model at the versioned asset path completed successfully, with no manual model selection. The owner reported all checks working; no new measured timing or individual box annotation was provided. Hosted automatic loading remains unverified and the binary is not yet in GitHub.
