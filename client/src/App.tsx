@@ -30,6 +30,7 @@ function App() {
   const [newCourse, setNewCourse] = useState('');
   const [newSessionTitle, setNewSessionTitle] = useState('');
   const [creatingSession, setCreatingSession] = useState(false);
+  const [studentReviewOpen, setStudentReviewOpen] = useState(false);
   const [lecturerTab, setLecturerTab] = useState<'classroom' | 'attendance' | 'ai'>('classroom');
   const joinToken = new URLSearchParams(window.location.search).get('join');
 
@@ -141,6 +142,7 @@ function App() {
     } else {
       setSession(null);
       setRole('');
+      setStudentReviewOpen(false);
       setSessions([]);
       setSelectedSessionId(null);
       setJoinSessionId(null);
@@ -236,6 +238,11 @@ function App() {
               <GeminiLecturePanel key={'lecture-' + selectedSessionId}/>
               <GeminiHomeworkPanel key={'homework-' + selectedSessionId}/>
           </>}
+          {role === 'student' && <section style={{marginTop: 20}}>
+            <button type="button" aria-expanded={studentReviewOpen}
+              onClick={() => setStudentReviewOpen(v => !v)}>Homework review</button>
+            {studentReviewOpen && <GeminiHomeworkPanel key={'student-homework-' + session.user.id}/>}
+          </section>}
           {!sessions.length && <p>No class sessions yet.</p>}
         </section>
       )}

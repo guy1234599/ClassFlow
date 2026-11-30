@@ -96,7 +96,7 @@ FOR INSERT TO authenticated WITH CHECK (
   AND EXISTS (SELECT 1 FROM public.profiles p
               WHERE p.id=(SELECT auth.uid()) AND p.role='student')
   AND EXISTS (SELECT 1 FROM public.class_sessions s
-              WHERE s.id=session_id AND s.status='open')
+              WHERE s.id=session_id AND s.status IN ('open','closed'))
 );
 
 DROP POLICY IF EXISTS polls_read ON public.polls;

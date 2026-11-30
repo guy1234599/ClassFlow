@@ -54,7 +54,7 @@ async function fakeSupabase(page, store) {
     const url = new URL(req.url());
     const path = url.pathname;
     const method = req.method();
-    const body = ['POST', 'PATCH'].includes(method) ? (req.postDataJSON() ?? {}) : {};
+    const body = ['POST', 'PATCH'].includes(method) && !path.startsWith('/functions/') ? (req.postDataJSON() ?? {}) : {};
     const asObject = String(req.headers().accept ?? '').includes('application/vnd.pgrst.object+json');
     const send = (payload, status) => jsonReply(route, payload, status);
     const eq = name => String(url.searchParams.get(name) ?? '').replace(/^eq\./u, '');
@@ -90,6 +90,10 @@ async function fakeSupabase(page, store) {
         aud: 'authenticated', role: 'authenticated', created_at: STAMP });
     }
     if (path === '/auth/v1/logout') return send({});
+    if (path === '/functions/v1/classflow-ai' && method === 'POST') {
+      if (url.searchParams.get('operation') === 'homework-review') return send({review:'Fixture comparison: review duplicate handling.',model:'fixture',status:'draft',note:'Mock response'});
+      return send({detail:'Lecturer authorization required'},403);
+    }
     if (path.startsWith('/rest/v1/rpc/') && method === 'POST') {
       const name = path.slice('/rest/v1/rpc/'.length);
       switch (name) {
@@ -379,4 +383,29 @@ test('lecturer publishes poll; student votes and sends feedback; results refresh
     await lecturerContext.close();
     await studentContext.close();
   }
+});
+
+
+test('student can review permitted work without lecturer-only tools', async ({page}) => {
+ const data=newStore(); await fakeSupabase(page,data); await login(page,'student');
+ await page.getByRole('button',{name:'Homework review',exact:true}).click();
+ await expect(page.getByLabel('Requirements / grading rubric')).toBeVisible();
+ await expect(page.getByRole('button',{name:'Compare the two solutions'})).toBeDisabled();
+ await page.getByLabel('Submission A — single UTF-8 source file').setInputFiles({name:'A.java',mimeType:'text/plain',buffer:Buffer.from('class A {}')});
+ await page.getByLabel('Submission B — single UTF-8 source file').setInputFiles({name:'B.java',mimeType:'text/plain',buffer:Buffer.from('class B {}')});
+ await page.getByLabel('Requirements / grading rubric').fill('Check correctness');
+ await page.getByRole('checkbox',{name:/Both source files/}).check();
+ await page.getByRole('button',{name:'Compare the two solutions'}).click();
+ await expect(page.getByText('Fixture comparison: review duplicate handling.')).toBeVisible();
+ await expect(page.getByRole('button',{name:'Attendance & QR'})).toHaveCount(0);
+ expect(data.unexpected).toEqual([]);
+});
+test('student can send feedback after class', async ({page}) => {
+ const data=newStore(); data.sessions[0].status='closed'; await fakeSupabase(page,data);
+ await login(page,'student'); await classroom(page);
+ await page.getByLabel('Comment or suggestion').fill('Question after class');
+ await page.getByRole('button',{name:'Send feedback'}).click();
+ await expect(page.getByText('Feedback sent.')).toBeVisible();
+ expect(data.feedback).toHaveLength(1);
+ expect(data.unexpected).toEqual([]);
 });

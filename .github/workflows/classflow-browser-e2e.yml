@@ -41,7 +41,7 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Build for production
         run: npm run build
-      - name: Run six isolated browser scenarios
+      - name: Run isolated browser scenarios
         run: npx playwright test --config playwright.config.mjs
       - name: Upload failed browser traces and report
         if: failure()

@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import { supabase } from '../lib/supabase';
 import StudentAttendancePanel from './StudentAttendancePanel';
 
-// This is a candidate for a single-class demo. DB migration required first.
+// Single-class session workflows; database policies enforce write permissions.
 type Role = 'lecturer' | 'student';
 type ClassStatus = 'scheduled' | 'open' | 'closed';
 type ClassSession = { id: string; course_name: string; session_title: string; status: ClassStatus };
@@ -132,7 +132,7 @@ export default function ClassroomWorkflows({ sessionId, role, userId, joinToken 
 
   function sendFeedback() {
     const content = feedbackDraft.trim();
-    if (role !== 'student' || details?.status !== 'open') return;
+    if (role !== 'student' || !details || !['open', 'closed'].includes(details.status)) return;
     if (!content || content.length > 1000) {
       setError('Feedback must contain 1–1000 characters.');
       return;
@@ -246,12 +246,13 @@ export default function ClassroomWorkflows({ sessionId, role, userId, joinToken 
       <section style={panel} aria-label="Feedback">
         <h3>Student feedback</h3>
         {role === 'student' ? <>
+          <p><small>Send feedback during or after class. An internet connection is required.</small></p>
           <label htmlFor="feedback-text">Comment or suggestion</label>
           <textarea id="feedback-text" rows={3} maxLength={1000}
             value={feedbackDraft} onChange={e => setFeedbackDraft(e.target.value)}
             style={control}/>
           <button type="button" style={btn}
-            disabled={busy || details?.status !== 'open' || !feedbackDraft.trim()}
+            disabled={busy || !details || !['open', 'closed'].includes(details.status) || !feedbackDraft.trim()}
             onClick={sendFeedback}>Send feedback</button>
         </> : feedback.length ? <ul>
           {feedback.map(x => <li key={x.id}>{x.content} <small>({new Date(x.created_at).toLocaleString()})</small></li>)}

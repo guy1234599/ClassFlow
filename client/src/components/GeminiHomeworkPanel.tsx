@@ -75,7 +75,7 @@ export default function GeminiHomeworkPanel() {
 
   return <section style={section} aria-label="Gemini homework comparison">
     <h3>AI homework review and comparison — Gemini</h3>
-    <p>Compare two approved or synthetic solutions against one rubric.
+    <p>Compare your own solution and a permitted reference, or two approved solutions, against one rubric.
       Findings are advisory; Gemini does not execute code.</p>
     <p><small>The files are sent to Google Gemini and may be used under its
       free-tier data policy. Do not upload real, identifiable, confidential
@@ -113,7 +113,7 @@ export default function GeminiHomeworkPanel() {
     {error && <p role="alert" style={{ color: '#b91c1c' }}>{error}</p>}
     {report && <article style={{ marginTop: 16 }}>
       <h4>Draft comparison</h4>
-      <p><small>{report.model}. Human review required; no compilation or
+      <p><small>{report.model}. Review findings before relying on them; no compilation or
         automatic grading was performed.</small></p>
       <pre style={{ fontFamily: 'inherit', whiteSpace: 'pre-wrap',
         overflowWrap: 'anywhere', padding: 12, borderRadius: 8,
