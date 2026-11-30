@@ -1,7 +1,7 @@
 name: Ex2 candidate checks
 on:
   push:
-    branches: [feat/ex2-design-and-demo-candidate]
+    branches: [feat/ex2-design-and-demo-candidate, feat/ex2-automatic-model]
   pull_request:
     branches: [main]
 jobs:

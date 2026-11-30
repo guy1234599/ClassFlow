@@ -35,7 +35,6 @@ function csvCell(value: string | number): string {
 }
 
 export default function HeadcountPanel({ sessionId, onCountConfirmed }: { sessionId: string; onCountConfirmed?: (raw: number, approved: number) => void }) {
-  const [checkpoint, setCheckpoint] = useState<File | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState('');
   const [threshold, setThreshold] = useState(0.25);
@@ -80,7 +79,7 @@ export default function HeadcountPanel({ sessionId, onCountConfirmed }: { sessio
     setResult(null);
     setCorrected('');
     try {
-      const parsed = await browserHeadcount(file, threshold, checkpoint);
+      const parsed = await browserHeadcount(file, threshold);
       setResult(parsed);
       setCorrected(String(parsed.estimated_count));
       setAnalyzedAt(new Date().toISOString());
@@ -121,9 +120,7 @@ export default function HeadcountPanel({ sessionId, onCountConfirmed }: { sessio
     <section style={container} aria-label="YOLO head counting experiment">
       <h3>AI classroom headcount — YOLOv8s</h3>
       <p>Upload a classroom photo to count visible heads. This is an <strong>anonymous estimate</strong>, not proof of individual attendance.</p>
-      <p><small>Use only synthetic or authorized classroom photos. Inference runs in this browser; no photo is uploaded and no face identification is performed. Model licensing must be reviewed before deployment.</small></p>
-      <label htmlFor="headcount-model">Original exported ONNX model (select locally if not deployed)</label>
-      <input id="headcount-model" type="file" accept=".onnx" disabled={processing} onChange={e => { setCheckpoint(e.target.files?.[0] ?? null); setResult(null); setCorrected(''); }}/>
+      <p><small>Use only synthetic or authorized classroom photos. Inference runs in this browser; no photo is uploaded and no face identification is performed. The model loads automatically from the website.</small></p>
       <label htmlFor="headcount-image">Classroom photo (JPEG, PNG, WebP; max 10 MB)</label>
       <input id="headcount-image" type="file" accept="image/jpeg,image/png,image/webp"
         style={{ display: 'block', margin: '12px 0', maxWidth: '100%' }}
@@ -138,7 +135,7 @@ export default function HeadcountPanel({ sessionId, onCountConfirmed }: { sessio
       <button type="button" style={button} disabled={!file || processing} onClick={() => { void analyze(); }}>
         {processing ? 'Analyzing image…' : 'Count heads'}
       </button>
-      {error && <p role="alert" style={{ color: '#b91c1c' }}>{error}<br />Verify the original ONNX model and browser support.</p>}
+      {error && <p role="alert" style={{ color: '#b91c1c' }}>{error}<br />Retry, or contact the system administrator if the model is unavailable.</p>}
       {preview && <div style={{ position: 'relative', maxWidth: 760, marginTop: 16 }}>
         <img src={preview} alt="Selected classroom photo" style={{ width: '100%', height: 'auto', display: 'block', borderRadius: 8 }}/>
         {result && <svg viewBox={`0 0 ${result.width} ${result.height}`}
