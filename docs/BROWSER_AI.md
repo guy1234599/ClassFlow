@@ -28,3 +28,6 @@ The lecturer no longer selects a model file. The browser requests `/models/v8s-h
 
 ### Automatic loading local acceptance
 The project owner reports that the local Vite acceptance test with the exact exported model at the versioned asset path completed successfully, with no manual model selection. The owner reported all checks working; no new measured timing or individual box annotation was provided. Hosted automatic loading remains unverified and the binary is not yet in GitHub.
+
+### Private preview deployment
+The exact 44,572,809-byte model was committed by the owner in `2de8340`. Vercel preview authentication is enabled. The initial deployment was BLOCKED before build and referred to account configuration; a follow-up repository-owner-authored documentation commit retains the identical model and code. Hosted acceptance is pending.
