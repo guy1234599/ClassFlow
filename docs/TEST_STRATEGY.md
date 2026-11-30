@@ -75,7 +75,7 @@ The student executed `db/classflow_rls_acceptance.sql` in Supabase SQL Editor an
 | AI-03 | Versioned model auto-load; missing/HTML/wrong-size assets rejected |
 | AI-04 | Hosted image inference and repeat use; no local server |
 
-The earlier 18-case RLS suite is historical: its closed-feedback rejection and direct attendance insertion expectations precede the current policy. The new browser scenarios use mocks; the deployed policy was inspected after applying db/feedback_after_class.sql. Hosted lecturer Gemini summary and review both returned HTTP 200. Student live acceptance has since been reported successful; see the execution record below. Current automated regression execution remains a separate gate.
+The earlier 18-case RLS suite is historical: its closed-feedback rejection and direct attendance insertion expectations precede the current policy. The new browser scenarios use mocks; the deployed policy was inspected after applying db/feedback_after_class.sql. Hosted lecturer Gemini summary and review both returned HTTP 200. Student live acceptance has since been reported successful; see the execution record below. The subsequent candidate CI and isolated browser E2E both passed for c4f7563. See the final verification log below.
 
 
 ## Hosted acceptance — 2026-11-30
@@ -105,4 +105,24 @@ Environment: protected automatic-model Vercel branch and Supabase prototype. Tes
 | AiGateway, GeminiLecturePanel, GeminiHomeworkPanel | VID-01, HWK-01–03; input/role checks and real provider calls |
 | Profile and PostgresRLS | AUTH-01, ATT-04/06, SEC-01; authorization checks |
 
-No claim of full automated coverage, complete security audit, exhaustive concurrency test, or Excel desktop execution. The user-reported poll vote is not proof of all poll edge cases.
+No claim of full automated coverage, complete security audit, exhaustive concurrency test, or Excel desktop execution. The user-reported poll vote is not proof of all poll edge cases. The later SQL suite independently tests duplicate and closed-poll rejection.
+
+
+## Final database verification — 2026-11-30
+
+Deployed Supabase project; simulated authenticated identities, synthetic sessions and polls; all fixture writes rolled back. No existing attendance data modified.
+
+| Executed suite | PASS | FAIL | INCONCLUSIVE |
+|---|---:|---:|---:|
+| db/classflow_rls_v2_acceptance.sql | 21 | 0 | 0 |
+| db/classflow_qr_acceptance.sql | 16 | 0 | 0 |
+
+RLS: direct insert bypass, foreign identity, private row visibility, feedback length and closed-session acceptance, unauthorized poll creation, valid and duplicate vote, closed poll/class, cross-poll choice, student session update, forged vote/feedback and role escalation.
+
+QR: gate/rotation, unauthorized gate configuration, invalid/expired token, missing/poor/outside GPS, first and second student at capacity, duplicate, own/other cancellation, reallocation, cap reduction and closed-session rejection.
+
+These are actual DB results, not claims of simultaneous execution. The additional isolated PostgreSQL race test (tests/db/check_last_seat.py) uses two independent connections, observes lock contention, and verifies exactly one final attendance row. Its CI result must be checked separately.
+
+Earlier completed candidate CI: [46518503884](https://github.com/guy1234599/ClassFlow/actions/runs/46518503884).
+Earlier completed browser E2E: [46518503685](https://github.com/guy1234599/ClassFlow/actions/runs/46518503685).
+Both passed for c4f7563; new error-formatting tests and concurrency tests are additional regression gates.

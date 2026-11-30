@@ -1,3 +1,4 @@
+import { errorMessage } from '../lib/errorMessage';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { supabase } from '../lib/supabase';
@@ -89,7 +90,7 @@ export default function AttendanceControlPanel({ sessionId, status, headcount }:
   }, [sessionId]);
 
   useEffect(() => {
-    void refresh().catch(err => setError(String(err)));
+    void refresh().catch(err => setError(errorMessage(err)));
     const channel = supabase.channel('attendance-gate-' + sessionId)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'attendance_records', filter: 'session_id=eq.' + sessionId }, () => { void refresh().catch(() => {}); })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'attendance_gates', filter: 'session_id=eq.' + sessionId }, () => { void refresh().catch(() => {}); })
@@ -109,7 +110,7 @@ export default function AttendanceControlPanel({ sessionId, status, headcount }:
     if (busy) return;
     setBusy(true); setMessage(''); setError('');
     try { setMessage(await action()); await refresh(); }
-    catch (e: unknown) { setError(e instanceof Error ? e.message : String(e)); }
+    catch (e: unknown) { setError(errorMessage(e)); }
     finally { setBusy(false); }
   }
 
@@ -228,7 +229,7 @@ export default function AttendanceControlPanel({ sessionId, status, headcount }:
 
     <h4>3. Named attendance report</h4>
     <p>Only authorized lecturer accounts may read peer names in this single-class prototype.</p>
-    <button type="button" style={btn} disabled={busy} onClick={() => void refresh().catch(e => setError(String(e)))}>Refresh report</button>
+    <button type="button" style={btn} disabled={busy} onClick={() => void refresh().catch(e => setError(errorMessage(e)))}>Refresh report</button>
     <button type="button" style={btn} onClick={() => downloadAttendanceCsv(roster.map(r => ({
       studentId: r.student_id, displayName: byId.get(r.student_id)?.display_name || '', checkedInAt: r.checked_in_at, method: r.method,
     })), `attendance-named-${sessionId.slice(0,8)}.csv`)}>Export named CSV</button>

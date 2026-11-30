@@ -1,3 +1,4 @@
+import { errorMessage } from './lib/errorMessage';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
@@ -128,7 +129,7 @@ function App() {
       setNewSessionTitle('');
       setMessage('New class session created. Open it to start attendance and polls.');
     } catch (error: unknown) {
-      setMessage(error instanceof Error ? error.message : String(error));
+      setMessage(errorMessage(error));
     } finally {
       setCreatingSession(false);
     }

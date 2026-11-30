@@ -23,6 +23,9 @@ jobs:
       - name: Browser detector math tests
         run: npm run test:headcount
         working-directory: client
+      - name: Error formatting regression tests
+        run: node --experimental-strip-types --disable-warning=ExperimentalWarning --test tests/errorMessage.test.mjs
+        working-directory: client
       - name: Lint web
         run: npm run lint
         working-directory: client
@@ -85,3 +88,6 @@ jobs:
             -f db/attendance_v2.sql \
             -f db/attendance_v2_acceptance.sql \
             -f tests/db/assert_attendance_v2_pass.sql
+
+      - name: Real concurrent last-seat race (isolated PostgreSQL)
+        run: python3 tests/db/check_last_seat.py
