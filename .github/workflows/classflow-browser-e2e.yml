@@ -12,7 +12,7 @@ on:
       - '.github/workflows/classflow-browser-e2e.yml'
 jobs:
   browser-e2e:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
       contents: read
