@@ -18,3 +18,7 @@ Select generated .onnx in Attendance & QR. Do not publish it until checkpoint/li
 
 ## CI diagnosis
 Initial browser build failed before tests because the npm 1.22.0 tarball does not include a top-level LICENSE file. The vendoring script now copies a checked-in upstream MIT notice instead. Java, isolated PostgreSQL and Python API mock jobs passed on the preceding revision; browser tests had not executed. The full release-specific third-party notices and checkpoint redistribution terms still require verification.
+
+
+### Hosted browser acceptance observation (lecturer, 2026-11-30)
+The original one-class checkpoint was exported to ONNX (44,572,809 bytes). The lecturer reports that on the hosted Vercel site the representative classroom image yielded 36 detections, visually the same people as the original 36-detection Python trial, with approximately 15 seconds elapsed. The lecturer also confirmed that updating the attendance count worked. This supports practical feasibility on one image and one device; the timing is approximate and not a controlled benchmark. No independently annotated box-level precision/recall, second-image parity, or separate cold/warm timings have been established. Automatic model loading is still pending checkpoint redistribution/license review. Gemini live acceptance remains pending.
