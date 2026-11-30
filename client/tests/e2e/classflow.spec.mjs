@@ -211,7 +211,7 @@ async function fakeSupabase(page, store) {
         if (table === 'class_sessions') {
           const item = store.sessions.find(s => s.id === eq('id'));
           if (item) Object.assign(item, body);
-          return send([]);
+          return url.searchParams.has('select') ? send(asObject ? (item ?? null) : item ? [item] : []) : send([]);
         }
         if (table === 'polls') {
           const item = store.polls.find(p => p.id === eq('id'));
@@ -255,6 +255,12 @@ test('lecturer creates a session and opens it', async ({ page }) => {
   await page.getByRole('button', { name: 'Open session' }).click();
   await expect(page.getByText('Session is now open')).toBeVisible();
   expect(data.sessions.find(s => s.id === SECOND_SESSION)?.status).toBe('open');
+  const card = page.locator('article').filter({has: page.getByRole('heading',{name:'E2E-created session',exact:true})}).first();
+  await expect(card.getByText('Status: open',{exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Close session',exact:true}).click();
+  await expect(page.getByText('Session is now closed')).toBeVisible();
+  await expect(card.getByText('Status: closed',{exact:true})).toBeVisible();
+  expect(data.sessions.find(s => s.id === SECOND_SESSION)?.status).toBe('closed');
   expect(data.unexpected).toEqual([]);
 });
 

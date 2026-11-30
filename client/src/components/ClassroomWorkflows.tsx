@@ -26,9 +26,9 @@ const actions: CSSProperties = {
 };
 const btn: CSSProperties = { minHeight: 44 };
 
-type Props = { sessionId: string; role: Role; userId: string; joinToken?: string | null };
+type Props = { sessionId: string; role: Role; userId: string; joinToken?: string | null; onStatusChange?: (id: string, status: ClassStatus) => void };
 
-export default function ClassroomWorkflows({ sessionId, role, userId, joinToken }: Props) {
+export default function ClassroomWorkflows({ sessionId, role, userId, joinToken, onStatusChange }: Props) {
   const [details, setDetails] = useState<ClassSession | null>(null);
   const [attendance, setAttendance] = useState<Attendance[]>([]);
   const [feedback, setFeedback] = useState<Feedback[]>([]);
@@ -123,9 +123,13 @@ export default function ClassroomWorkflows({ sessionId, role, userId, joinToken 
   function updateStatus(status: ClassStatus) {
     if (role !== 'lecturer') return;
     void action(async () => {
-      const { error: e } = await supabase.from('class_sessions')
-        .update({ status }).eq('id', sessionId);
+      const { data, error: e } = await supabase.from('class_sessions')
+        .update({ status }).eq('id', sessionId).select('id,status').single();
       if (e) throw e;
+      if (!data || data.id !== sessionId || data.status !== status) {
+        throw new Error('Session status was not updated. Please refresh and try again.');
+      }
+      onStatusChange?.(sessionId, status);
       return 'Session is now ' + status;
     });
   }

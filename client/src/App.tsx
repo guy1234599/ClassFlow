@@ -221,6 +221,7 @@ function App() {
             <ClassroomWorkflows key={selectedSessionId}
               sessionId={selectedSessionId} role={role as 'student' | 'lecturer'}
               userId={session.user.id}
+              onStatusChange={(id, status) => setSessions(previous => previous.map(item => item.id === id ? { ...item, status } : item))}
               joinToken={selectedSessionId === joinSessionId ? joinToken : null}/>
           )}
           {selectedSessionId && role === 'lecturer' && lecturerTab === 'attendance' && <>
