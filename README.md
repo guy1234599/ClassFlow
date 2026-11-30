@@ -16,7 +16,7 @@ React/TypeScript/Vite on Vercel; Supabase Auth, PostgreSQL, RLS, Realtime and da
 [Private preview](https://classflow-v2-git-feat-ex2-automatic-model-guygg197-8335.vercel.app) requires authorized Vercel access and a separate ClassFlow account. Public distribution and instructor access are separate release decisions.
 
 ## Run locally
-Requires Node.js, npm and an authorized Supabase project. In client/, copy .env.example to .env.local and configure the project URL and publishable key. For a fresh database use the schema and role prerequisites in [attendance rollout](docs/ATTENDANCE_V2_ROLLOUT.md), then db/proposed_features.sql, db/attendance_v2.sql and db/feedback_after_class.sql. Do not run the mock schema on Supabase.
+Requires Node.js, npm and an authorized Supabase project. In client/, copy .env.example to .env.local and configure the project URL and publishable key. For a fresh database use the schema and role prerequisites in [attendance rollout](docs/ATTENDANCE_V2_ROLLOUT.md), then db/proposed_features.sql, db/attendance_v2.sql and db/feedback_after_class.sql, then db/classroom_realtime.sql. Do not run the mock schema on Supabase.
 
 ```sh
 cd client
@@ -47,4 +47,4 @@ The versioned ONNX asset loads automatically. Configure GEMINI_API_KEY only in S
 One-class prototype: no institutional integration, course enrollment isolation, facial identification, tamper-proof GPS or automatic grading. After-class feedback requires connectivity. Model accuracy and summary timestamps require human verification. Google provider quotas and video size/time limits apply. Model redistribution and third-party notices require review before broader release. No private class materials or credentials should be published.
 
 ## Status
-Both hosted lecturer Gemini operations returned HTTP 200 on 30 November. The original photo produced 36 detections in browser inference. Automatic model loading passed local acceptance and is deployed in a protected preview. Student homework access and after-class feedback were added and deployed following the requirements review. See traceability for remaining live acceptance and submission gates.
+Both hosted lecturer Gemini operations returned HTTP 200 on 30 November. The original photo produced 36 detections in browser inference. Automatic model loading passed local acceptance and is deployed in a protected preview. The operator confirmed automatic hosted inference, student homework review, closed-session feedback, a basic poll/vote and named CSV export. The CSV was matched to its database record. See traceability and testing strategy for remaining automated checks, unrecorded edge cases and submission gates.

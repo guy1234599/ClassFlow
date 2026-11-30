@@ -29,7 +29,7 @@
 | POL-04 | Option belongs to different poll | Rejected by composite FK |
 | POL-05 | Three known votes | Correct tally |
 | UX-01 | Phone 360px | Labels, controls, no overflow |
-| RT-01 | Two browsers status update | Event or refresh shows current state |
+| RT-01 | Two isolated browser sessions | Session status changes without manual refresh |
 | AI-01 | Same image 35 GT vs 36 YOLO boxes | Audit TP/FP/FN, difficult recall |
 | AI-02 | New classroom photo | Count and error documented |
 | VID-01 | Authorized MP4 | Summary draft grounded in source |
@@ -75,4 +75,34 @@ The student executed `db/classflow_rls_acceptance.sql` in Supabase SQL Editor an
 | AI-03 | Versioned model auto-load; missing/HTML/wrong-size assets rejected |
 | AI-04 | Hosted image inference and repeat use; no local server |
 
-The earlier 18-case RLS suite is historical: its closed-feedback rejection and direct attendance insertion expectations precede the current policy. The new browser scenarios use mocks; the deployed policy was inspected after applying db/feedback_after_class.sql. Hosted lecturer Gemini summary and review both returned HTTP 200. New student live acceptance and current CI status remain to be verified.
+The earlier 18-case RLS suite is historical: its closed-feedback rejection and direct attendance insertion expectations precede the current policy. The new browser scenarios use mocks; the deployed policy was inspected after applying db/feedback_after_class.sql. Hosted lecturer Gemini summary and review both returned HTTP 200. Student live acceptance has since been reported successful; see the execution record below. Current automated regression execution remains a separate gate.
+
+
+## Hosted acceptance — 2026-11-30
+
+Environment: protected automatic-model Vercel branch and Supabase prototype. Tests were reported by the operator; database/HTTP evidence is distinguished from browser observations. The exact deployment SHA for each manual action was not recorded. Commit bce1f25 includes the session-card fix and feedback/poll Realtime migration.
+
+| Scenario | Observed result | Evidence |
+|---|---|---|
+| AI-04 automatic hosted ONNX inference | PASS | Operator confirmed automatic model and inference |
+| HWK-02 student homework comparison | PASS | Operator confirmed student workflow |
+| FDB-02 after-class feedback | PASS | POST 201 and row joined to closed session; operator confirmed lecturer visibility after selecting matching session |
+| RT-01 session status | PASS | Operator confirmed student sees status update without refresh |
+| POL-01 / vote workflow | PASS (basic) | Operator reported poll and vote worked; exact duplicate/close/no-refresh subchecks not separately recorded |
+| QR-15 named attendance CSV | PASS (fixture) | Exported CSV: UTF-8 BOM, 4 columns, 1 row; matched one DB record; Excel desktop not launched |
+
+## Responsibility-to-test matrix
+
+| UML responsibility | Test approach / IDs |
+|---|---|
+| App and session lifecycle | AUTH-01, SES-01, RT-01; browser create/open/close scenario |
+| AttendanceRpc, AttendanceGate, AttendanceRecord | ATT-01–07, QR-01–12; DB constraints and simulated clients |
+| AttendanceControlPanel, StudentAttendancePanel, CorrectionRequest, AuditEvent | QR-01–15; browser gate/check-in/cancel/correction scenarios; real GPS checks |
+| CsvExporter | ATT-08–09, QR-15; formula-prefix fixture and real CSV comparison |
+| ClassroomWorkflows, FeedbackMessage | FDB-01–03; simulated student and live closed-session test |
+| Poll, PollOption, PollVote | POL-01–05; constraints and browser poll scenario |
+| HeadcountAdapter, BrowserOnnxWorker, HeadcountPanel | AI-01–04; versioned asset validation and live inference |
+| AiGateway, GeminiLecturePanel, GeminiHomeworkPanel | VID-01, HWK-01–03; input/role checks and real provider calls |
+| Profile and PostgresRLS | AUTH-01, ATT-04/06, SEC-01; authorization checks |
+
+No claim of full automated coverage, complete security audit, exhaustive concurrency test, or Excel desktop execution. The user-reported poll vote is not proof of all poll edge cases.

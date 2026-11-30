@@ -1,6 +1,6 @@
 # ClassFlow — Prototype Implementation Blueprint (Version 2.0)
 
-**Prepared 2026-11-29; this is the exact development contract for Ex2.** Read [`IDEAL_SYSTEM_DESIGN.md`](IDEAL_SYSTEM_DESIGN.md) for the intended full production system and its constraints. This document describes what our **current repository and one-class Supabase prototype** actually implement or plan to implement, without claiming full production readiness.
+**Historical blueprint, prepared 2026-11-29.** This records an earlier implementation plan and baseline, not the final hosted state. For current architecture and execution evidence, use README.md, ARCHITECTURE.md, UML.md and TEST_STRATEGY.md. Read [`IDEAL_SYSTEM_DESIGN.md`](IDEAL_SYSTEM_DESIGN.md) for the intended full production system and its constraints. This document describes what our **current repository and one-class Supabase prototype** actually implement or plan to implement, without claiming full production readiness.
 
 ## 1. Baseline confirmed from code
 

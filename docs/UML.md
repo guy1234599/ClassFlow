@@ -1,126 +1,22 @@
-# ClassFlow — Class and Sequence Diagrams
-**Design-level UML:** methods reflect target domain, not a claim that all classes are already implemented.
+# ClassFlow — Low-level design and sequence diagrams
 
-## Low-level class model
-```mermaid
-classDiagram
-class Profile {+UUID id;+Role role}
-class ClassSession {+UUID id;+SessionStatus status;+string title;+isOpen() bool}
-class AttendanceRecord {+UUID sessionId;+UUID studentId;+Date checkedInAt}
-class Feedback {+UUID sessionId;+UUID studentId;+string content}
-class Poll {+UUID sessionId;+PollStatus status;+string question}
-class PollOption {+UUID pollId;+string label;+int position}
-class PollVote {+UUID pollId;+UUID optionId;+UUID studentId}
-class SessionRepository {<<interface>>;+find(id) ClassSession}
-class AttendanceRepository {<<interface>>;+insertOnce(session,student) AttendanceRecord;+list(session) AttendanceRecord[]}
-class PollRepository {<<interface>>;+insertVote(poll,option,student) PollVote}
-class AttendanceService {+checkIn(session,student) CheckInResult;+getReport(session) AttendanceRecord[]}
-class PollService {+vote(poll,option,student) void}
-class HeadcountAdapter {<<interface>>;+estimate(image) HeadcountEstimate}
-class SummaryAdapter {<<interface>>;+summarize(transcript) SummaryResult}
-class HomeworkReviewAdapter {<<interface>>;+review(rubric,work) ReviewResult}
-ClassSession "1" o-- "*" AttendanceRecord
-Profile "1" o-- "*" AttendanceRecord
-ClassSession "1" o-- "*" Feedback
-ClassSession "1" o-- "*" Poll
-Poll "1" o-- "2..*" PollOption
-Poll "1" o-- "*" PollVote
-AttendanceService --> SessionRepository
-AttendanceService --> AttendanceRepository
-PollService --> PollRepository
-```
+The diagrams model the current hosted prototype as logical objects and service responsibilities. React function components, TypeScript adapters and SQL RPCs implement these responsibilities; the UML does not imply an unimplemented object-oriented runtime. The production target is described separately in IDEAL_SYSTEM_DESIGN.md.
 
-## Sequence — check-in with duplicate protection
-```mermaid
-sequenceDiagram
-actor Student
-participant UI as Phone UI
-participant S as AttendanceService
-participant DB as Postgres/RLS
-Student->>UI: Check in
-UI->>S: checkIn(sessionId, auth.uid)
-S->>DB: Check session open + insert unique (session,student)
-alt Open and new
- DB-->>S: 1 record inserted
- S-->>UI: Confirm
-else Duplicate
- DB-->>S: unique_violation
- S-->>UI: Already checked in
-else Closed/missing/unauthorized
- DB-->>S: Reject
- S-->>UI: Safe error and retry guidance
-end
-UI-->>Student: Status
-```
-
-## Sequence — poll
-```mermaid
-sequenceDiagram
-actor Lecturer
-actor Student
-participant UI as Browser
-participant S as PollService
-participant DB as Postgres/RLS
-Lecturer->>UI: Create question and choices
-UI->>S: create()
-S->>DB: Draft poll and options, then open
-Student->>UI: Vote
-UI->>S: vote(pollId, optionId)
-S->>DB: Verify open status/option ownership, insert unique vote
-DB-->>UI: Accepted or rejected
-Lecturer->>UI: View results, close
-UI->>DB: Read tally, update status
-```
-
-## Sequence — photo estimate
-```mermaid
-sequenceDiagram
-actor Lecturer
-participant UI as Lecturer UI
-participant A as HeadcountAdapter
-Lecturer->>UI: Authorized photo
-UI->>A: estimate(image)
-A-->>UI: boxes, confidences, count, model version
-UI-->>Lecturer: Anonymous estimate + limitations
-Lecturer->>UI: Confirm/correct count
-```
-
-## Sequence — video summary
-```mermaid
-sequenceDiagram
-actor Lecturer
-participant M as MediaService
-participant A as TranscriptAdapter
-participant L as SummaryAdapter
-Lecturer->>M: Approved recording
-M->>A: transcribe
-A-->>M: timestamped transcript
-M->>L: summarize
-L-->>Lecturer: Evidence-linked draft
-Lecturer->>Lecturer: Verify and approve
-```
-
-## Sequence — homework LLM review
-```mermaid
-sequenceDiagram
-actor Student
-actor Lecturer
-participant R as ReviewService
-participant A as HomeworkReviewAdapter
-Student->>R: Approved submission
-Lecturer->>R: Rubric
-R->>A: review(rubric,work)
-A-->>R: Claims and evidence references
-R-->>Lecturer: Advisory draft
-Lecturer-->>Student: Verified feedback only
-```
-
-**Testability:** isolate domain rules behind repository interfaces, test with fakes and separately test database RLS/unique constraints.
-
-## V2 attendance UML extensions — design-level, including mapped implementation
+## Domain model
 
 ```mermaid
 classDiagram
+  class Profile {
+    +UUID id
+    +string displayName
+    +Role role
+  }
+  class ClassSession {
+    +UUID id
+    +string courseName
+    +string sessionTitle
+    +SessionStatus status
+  }
   class AttendanceGate {
     +UUID sessionId
     +int confirmedCount
@@ -132,21 +28,117 @@ classDiagram
     +UUID qrToken
     +Date qrExpiresAt
   }
-  class CorrectionRequest {
-    +UUID studentId
+  class AttendanceRecord {
     +UUID sessionId
+    +UUID studentId
+    +Date checkedInAt
+    +string method
+  }
+  class CorrectionRequest {
+    +UUID sessionId
+    +UUID studentId
     +bool desiredPresent
-    +string status
     +string reason
+    +string status
   }
   class AuditEvent {
     +UUID actorId
-    +UUID studentId
+    +UUID targetStudentId
     +string action
     +string reason
-    +Date at
+    +Date createdAt
   }
-  class AttendanceGateService {
+  class FeedbackMessage {
+    +UUID sessionId
+    +UUID studentId
+    +string content
+    +Date createdAt
+  }
+  class Poll {
+    +UUID id
+    +UUID sessionId
+    +string question
+    +PollStatus status
+  }
+  class PollOption {
+    +UUID id
+    +UUID pollId
+    +string label
+    +int position
+  }
+  class PollVote {
+    +UUID pollId
+    +UUID optionId
+    +UUID studentId
+  }
+  ClassSession "1" -- "0..1" AttendanceGate
+  ClassSession "1" -- "0..*" AttendanceRecord
+  ClassSession "1" -- "0..*" CorrectionRequest
+  ClassSession "1" -- "0..*" AuditEvent
+  ClassSession "1" -- "0..*" FeedbackMessage
+  ClassSession "1" -- "0..*" Poll
+  Profile "1" -- "0..*" AttendanceRecord
+  Profile "1" -- "0..*" CorrectionRequest
+  Profile "1" -- "0..*" FeedbackMessage
+  Profile "1" -- "0..*" PollVote
+  Poll "1" -- "0..6" PollOption
+  Poll "1" -- "0..*" PollVote
+  PollOption "1" -- "0..*" PollVote
+```
+
+Unique attendance per session/student and vote per poll/student are database invariants. A poll is opened only after creating 2–6 distinct options. A draft may temporarily have fewer. Roles and allowed mutations are checked server-side. The prototype is one-class, not multi-tenant.
+
+## Components and service contracts
+
+```mermaid
+classDiagram
+  class App {
+    +loadData(userId)
+    +handleLogin()
+    +handleLogout()
+    +createSession()
+  }
+  class ClassroomWorkflows {
+    +refresh()
+    +updateStatus(status)
+    +sendFeedback()
+  }
+  class AttendanceControlPanel {
+    +saveGate()
+    +rotateQr()
+    +manuallyCorrect()
+    +resolve(requestId, approve)
+  }
+  class StudentAttendancePanel {
+    +refresh()
+    +checkIn()
+    +cancel()
+    +requestCorrection()
+  }
+  class HeadcountPanel {
+    +analyze()
+    +exportCsv()
+  }
+  class HeadcountAdapter {
+    <<interface>>
+    +estimate(image, threshold) HeadcountResult
+  }
+  class BrowserOnnxWorker {
+    +loadVersionedModel()
+    +infer(image, threshold)
+  }
+  class GeminiLecturePanel {
+    +summarize()
+    +download()
+  }
+  class GeminiHomeworkPanel {
+    +run()
+    +download()
+  }
+  class AiGateway {
+    +request(operation, formData)
+  }
+  class AttendanceRpc {
     +setGate()
     +rotateQr()
     +checkInQr()
@@ -154,44 +146,157 @@ classDiagram
     +lecturerCorrect()
     +resolveCorrection()
   }
-  ClassSession "1" -- "0..1" AttendanceGate
-  ClassSession "1" -- "*" CorrectionRequest
-  ClassSession "1" -- "*" AuditEvent
-  AttendanceGateService --> AttendanceGate
-  AttendanceGateService --> AttendanceRecord
-  AttendanceGateService --> AuditEvent
+  class PostgresRLS {
+    +authorize()
+    +query()
+    +mutate()
+  }
+  class CsvExporter {
+    +escapeCell(value)
+    +exportNamedRoster()
+  }
+  App --> ClassroomWorkflows
+  App --> AttendanceControlPanel
+  App --> HeadcountPanel
+  App --> GeminiLecturePanel
+  App --> GeminiHomeworkPanel
+  ClassroomWorkflows --> StudentAttendancePanel
+  ClassroomWorkflows --> PostgresRLS
+  AttendanceControlPanel --> AttendanceRpc
+  StudentAttendancePanel --> AttendanceRpc
+  AttendanceRpc --> PostgresRLS
+  AttendanceControlPanel --> CsvExporter
+  HeadcountPanel --> HeadcountAdapter
+  HeadcountAdapter <|.. BrowserOnnxWorker
+  GeminiLecturePanel --> AiGateway
+  GeminiHomeworkPanel --> AiGateway
+  AiGateway --> PostgresRLS : verifies role
 ```
+
+The adapter and CSV exporter are logical contracts, not separate runtime classes. The ONNX worker uses a fixed versioned asset; inference is local to the browser. Gemini is called by the authenticated Edge Function, not directly with a browser API key.
+
+## Sequence — session lifecycle and live feedback
 
 ```mermaid
 sequenceDiagram
- actor Lecturer
- actor Student
- participant Web as React mobile/desktop HTTPS
- participant DB as Postgres Supabase RPC
- participant ML as YOLO worker/local demo
- Lecturer->>Web: Upload class photo
- Web->>ML: Estimate heads
- ML-->>Web: Raw count + boxes
- Lecturer->>Web: Approve count and venue with reason
- Web->>DB: setAttendanceGate(session, approved, GPS, reason)
- DB-->>Web: Persist cap
- Lecturer->>DB: rotateQr(session)
- DB-->>Web: Token + expiry
- Lecturer->>Student: Display QR
- Student->>Web: Scan QR (camera opens URL)
- Web->>DB: resolveJoinSession(token)
- DB-->>Web: Session ID
- Web->>Student: Request GPS permission
- Student->>Web: Consent, lat/lng/accuracy
- Web->>DB: checkInQr(token,lat,lng,accuracy)
- Note over DB: Lock session then gate, verify Auth, TTL, GPS, capacity, unique
- alt Valid and below cap
-   DB-->>Web: registered and remaining
- else Invalid, full or duplicate
-   DB-->>Web: typed failure; no new row
- end
- Student->>DB: Cancel or submit correction request
- Lecturer->>DB: Approve/deny with reason; append audit
+  actor Lecturer
+  actor Student
+  participant L as Lecturer UI
+  participant S as Student UI
+  participant DB as Supabase Postgres and RLS
+  participant RT as Realtime
+  Lecturer->>L: Open or close selected session
+  L->>DB: UPDATE status and return id/status
+  DB-->>L: Confirm persisted row or error
+  L->>L: Update session card immediately
+  DB-->>RT: Session change
+  RT-->>S: Refresh selected session and list
+  Student->>S: Submit feedback during or after class
+  S->>DB: INSERT feedback with authenticated student id
+  alt Open or closed and valid message
+    DB-->>S: Accepted
+    DB-->>RT: Feedback inserted
+    RT-->>L: Refresh feedback for selected session
+  else Scheduled or unauthorized
+    DB-->>S: Reject
+  end
 ```
 
-**Mapping:** The class diagram represents logical responsibility; the consistency-critical service is implemented in SQL RPCs in the demo, not by a Java or TypeScript class. The full multi-course production deployment is described in the ideal design, whereas the Ex2 implementation deliberately reuses one-class policy roles.
+## Sequence — photo estimate, QR and correction
+
+```mermaid
+sequenceDiagram
+  actor Lecturer
+  actor Student
+  participant L as Lecturer browser
+  participant ML as ONNX worker
+  participant S as Student browser
+  participant DB as Supabase RPC and RLS
+  Lecturer->>L: Select permitted classroom photo
+  L->>ML: Load fixed ONNX asset and infer
+  ML-->>L: Boxes, count, confidence
+  Lecturer->>L: Confirm count and venue
+  L->>DB: classflow_set_attendance_gate
+  L->>DB: classflow_rotate_attendance_qr
+  DB-->>L: Expiring QR token
+  Lecturer->>Student: Display QR
+  Student->>S: Scan and sign in
+  S->>DB: classflow_get_join_session
+  S->>Student: Request location consent
+  S->>DB: classflow_check_in_qr with token and GPS
+  Note over DB: Transaction locks, auth, status, expiry, geofence, cap and uniqueness
+  alt Valid and room available
+    DB-->>S: Registered
+  else Invalid or duplicate
+    DB-->>S: Typed result, no new row
+  end
+  opt Correction
+    S->>DB: classflow_student_request_correction
+    L->>DB: classflow_lecturer_resolve_correction
+    DB-->>L: Result and audit
+  end
+  opt Cancellation
+    S->>DB: classflow_cancel_my_checkin
+  end
+  L->>DB: Read permitted roster and names
+  DB-->>L: Attendance records
+  L-->>Lecturer: Named UTF-8 CSV
+```
+
+## Sequence — poll
+
+```mermaid
+sequenceDiagram
+  actor Lecturer
+  actor Student
+  participant L as Lecturer UI
+  participant S as Student UI
+  participant DB as Supabase Postgres and RLS
+  participant RT as Realtime
+  Lecturer->>L: Enter question and answer lines
+  L->>DB: Insert draft, insert options, open poll
+  DB-->>RT: Poll change
+  RT-->>S: Load poll and options
+  Student->>S: Select option and vote
+  S->>DB: Insert vote
+  Note over DB: Open poll, option membership, identity, uniqueness
+  DB-->>S: Accept or reject
+  DB-->>RT: Vote change
+  RT-->>L: Refresh tally
+  Lecturer->>L: Close poll
+  L->>DB: Update poll status
+  DB-->>RT: Poll closed
+  RT-->>S: Refresh voting controls
+```
+
+## Sequence — video summary and homework review
+
+```mermaid
+sequenceDiagram
+  actor User as Lecturer or student
+  participant UI as Authorized browser panel
+  participant Edge as classflow-ai Edge Function
+  participant Auth as Supabase Auth and profile
+  participant G as Gemini
+  User->>UI: Select permitted video or two source files and rubric
+  UI->>Edge: Authenticated multipart request
+  Edge->>Auth: Validate token and role
+  alt Lecturer requests lecture summary
+    Edge->>G: Upload permitted MP4 and request summary
+    G-->>Edge: Draft summary
+  else Lecturer or student requests homework comparison
+    Edge->>G: Compare authorized source files against rubric
+    G-->>Edge: Draft review
+  else Unauthorized or invalid input
+    Edge-->>UI: Reject
+  end
+  opt Success
+    Edge-->>UI: Draft result and model
+    UI-->>User: Display and optional text download
+    Note over User: Human verifies claims; no automatic grade
+  end
+```
+
+## Testability
+
+Domain invariants are exercised by SQL acceptance tests; component and adapter contracts are exercised by mocked browser scenarios, parsing/asset tests and live acceptance. See TEST_STRATEGY.md for responsibility-to-test mapping, execution status and limitations.
