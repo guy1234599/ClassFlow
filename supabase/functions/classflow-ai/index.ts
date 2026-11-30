@@ -1,7 +1,14 @@
 const MAX_VIDEO=25*1024*1024;
 const BASE='https://generativelanguage.googleapis.com';
 const MODEL=Deno.env.get('CLASSFLOW_GEMINI_MODEL') || 'gemini-3.1-flash-lite';
-const origins=(Deno.env.get('CLASSFLOW_ALLOWED_ORIGINS')||'').split(',').map(s=>s.trim()).filter(Boolean);
+// Exact, verified ClassFlow private preview origins; optional deployment-specific additions via secrets.
+const previewOrigins=[
+ 'https://classflow-v2-git-feat-ex2-automatic-model-guygg197-8335.vercel.app',
+ 'https://classflow-v2-4zwpyr1zo-guygg197-8335.vercel.app',
+];
+function allowedOrigins(){
+ return new Set([...previewOrigins,...(Deno.env.get('CLASSFLOW_ALLOWED_ORIGINS')||'').split(',').map(s=>s.trim().replace(/\/$/,'')).filter(Boolean)]);
+}
 class Failure extends Error { constructor(public status:number,message:string){super(message);} }
 function fail(status:number,message:string):never{throw new Failure(status,message);}
 function deadline(ms:number){return AbortSignal.timeout(ms);}
@@ -92,11 +99,15 @@ async function lecture(key:string,form:FormData,lang:string){
 }
 Deno.serve(async req=>{
  const origin=req.headers.get('origin')||'';
- // Allow only explicit origins when set; without configuration no cross-origin access.
+ const origins=allowedOrigins();
+ // Exact origin allowlist; authentication and lecturer authorization remain mandatory for POST.
  const cors:Record<string,string>={'Vary':'Origin','Cache-Control':'no-store'};
- if(origins.includes(origin)){cors['Access-Control-Allow-Origin']=origin;cors['Access-Control-Allow-Headers']='authorization, apikey, content-type, x-client-info';cors['Access-Control-Allow-Methods']='POST, OPTIONS';}
+ if(origins.has(origin)){cors['Access-Control-Allow-Origin']=origin;cors['Access-Control-Allow-Headers']='authorization, apikey, content-type, x-client-info';cors['Access-Control-Allow-Methods']='POST, OPTIONS';}
  const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,'Content-Type':'application/json'}});
- if(origin&&!origins.includes(origin))return json({detail:'Origin not allowed'},403);
+ if(origin&&!origins.has(origin)){
+  console.warn('CORS rejected origin:',origin.slice(0,250));
+  return json({detail:'Origin not allowed'},403);
+ }
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
  if(req.method!=='POST')return json({detail:'Method not allowed'},405);
  let reserved=false;
